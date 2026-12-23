@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>構造物さがし地図</title>
-<meta name="description" content="OpenStreetMap に登録されているカルバート・樋門・樋管・水門・堰・床止めを地図に出します。しるしをクリックすると名前や長さが出ます。">
+<meta name="description" content="OpenStreetMap に登録されているカルバート（水路・道がくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。しるしをクリックすると名前や長さが出ます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root {
@@ -80,8 +80,8 @@
 <body>
 <aside id="side">
   <h1>構造物さがし地図</h1>
-  <p class="lead" id="lead">カルバート・樋門・樋管・水門・堰・床止めを地図に出します。</p>
-  <p class="example">たとえば「水戸市」と入れてさがす<span class="ex-arrow">→</span>オレンジの線をクリック<span class="ex-arrow">→</span>「カルバート・○○川・長さ 約 20m」と出る</p>
+  <p class="lead" id="lead">カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。</p>
+  <p class="example">たとえば「つくば市」と入れてさがす<span class="ex-arrow">→</span>紫の線をクリック<span class="ex-arrow">→</span>「カルバート（道）・長さ 約 30m」と出る</p>
 
   <section class="card">
     <h2><span class="num">1</span>場所をさがす</h2>
@@ -125,15 +125,19 @@
 'use strict';
 // 種類と細かい分けは make_data.py と同じ順番
 const KINDS = [
-  { name: 'カルバート', color: '#e8590c', shape: 'line' },
+  { name: 'カルバート（水路）', color: '#e8590c', shape: 'line' },
   { name: '樋門・樋管・水門', color: '#1971c2', shape: 'dot' },
   { name: '堰・床止め', color: '#c2255c', shape: 'bar' },
+  { name: 'カルバート（道）', color: '#7048e8', shape: 'line' },
 ];
+const LEGEND = [0, 3, 1, 2]; // 凡例にならべる順
+const RANK = [0, 2, 3, 1];   // 重ねる順（大きいほど上。小さな点が線にかくれないように）
 const SUBS = [
   ['水路の種類', '川'], ['水路の種類', '小川'], ['水路の種類', 'みぞ・小さな水路'], ['水路の種類', '排水路'],
-  ['水路の種類', '用水路'], ['くぐるもの', '道（人や車が通る）'], ['水路の種類', 'そのほか'],
+  ['水路の種類', '用水路'], ['水路の種類', 'そのほか'],
   ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '閘門（船を通す）'],
   ['種類', '堰・床止め'], ['種類', '堰（頭首工）'],
+  ['くぐるもの', '車の通る道'], ['くぐるもの', '歩道・自転車道'],
 ];
 const DATA_VER = 'dev';
 const MIN_ZOOM = 11;  // ここから、しるしを出す
@@ -148,8 +152,8 @@ function markSvg(k) {
   if (KINDS[k].shape === 'dot') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`;
   return `<svg class="mark" viewBox="0 0 16 16"><rect x="1.5" y="5" width="13" height="6" rx="1" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
 }
-$('legend').innerHTML = KINDS.map((k, i) =>
-  `<li>${markSvg(i)}<span>${esc(k.name)}</span><span class="cnt" id="cnt${i}">―</span></li>`).join('');
+$('legend').innerHTML = LEGEND.map(i =>
+  `<li>${markSvg(i)}<span>${esc(KINDS[i].name)}</span><span class="cnt" id="cnt${i}">―</span></li>`).join('');
 
 // ---- 位置 → 0〜1 の地図座標（ウェブメルカトル）----
 const toX = lon => (lon + 180) / 360;
@@ -175,12 +179,14 @@ function loadScript(src) {
 window.kzPut = (code, data) => { const r = waiting.get(code); if (r) { waiting.delete(code); r(data); } };
 window.kzIndex = meta => {
   index = new Map();
-  // v = [カルバート, 樋門など, 堰など, 南, 西, 北, 東]。y は北ほど小さい
-  for (const [code, v] of Object.entries(meta.tiles))
-    index.set(code, { x0: toX(v[4]), x1: toX(v[6]), y0: toY(v[5]), y1: toY(v[3]) });
+  // v.b = [南, 西, 北, 東]。y は北ほど小さい
+  for (const [code, v] of Object.entries(meta.tiles)) {
+    const [s, w, n, e] = v.b;
+    index.set(code, { x0: toX(w), x1: toX(e), y0: toY(n), y1: toY(s) });
+  }
   if (meta.date) $('dataDate').textContent = `、${meta.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')} 時点`;
   if (meta.area) {
-    $('lead').textContent = `${meta.area}の中にあるカルバート・樋門・樋管・水門・堰・床止めを地図に出します。`;
+    $('lead').textContent = `${meta.area}の中にあるカルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。`;
     $('areaSrc').innerHTML = '県のふちは<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>（国土交通省）を加工。';
     loadScript(`data/area.js?v=${DATA_VER}`).catch(() => {});
   }
@@ -220,9 +226,7 @@ function decode(data) {
     f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
     out.push(f);
   }
-  // 重ねる順：カルバート → 堰 → 樋門（小さな点が線にかくれないように）
-  const order = [0, 2, 1];
-  out.sort((a, b) => order[a.k] - order[b.k]);
+  out.sort((a, b) => RANK[a.k] - RANK[b.k]);
   return out;
 }
 function getTile(code) {
@@ -288,7 +292,7 @@ function drawFeature(ctx, f, ox, oy, W, z) {
   if (f.k === 1) {
     ctx.beginPath(); ctx.arc(mx, my, dotR(z), 0, 2 * Math.PI);
     ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-  } else if (f.k === 0) {
+  } else if (f.k === 0 || f.k === 3) {
     ctx.beginPath(); ctx.arc(mx, my, z >= 15 ? 3.5 : 3, 0, 2 * Math.PI);
     ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
   } else {
@@ -311,8 +315,7 @@ const KzLayer = L.GridLayer.extend({
       ctx.scale(ratio, ratio);
       const hits = [];
       for (const list of lists) for (const f of list) if (f.x0 <= x1 && f.x1 >= x0 && f.y0 <= y1 && f.y1 >= y0) hits.push(f);
-      const order = [0, 2, 1];
-      hits.sort((a, b) => order[a.k] - order[b.k]);
+      hits.sort((a, b) => RANK[a.k] - RANK[b.k]);
       for (const f of hits) drawFeature(ctx, f, ox, oy, W, z);
       done(null, tile);
       scheduleCount();
@@ -336,7 +339,7 @@ function updateCount() {
   }
   const b = map.getBounds();
   const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
-  const n = [0, 0, 0];
+  const n = [0, 0, 0, 0];
   let ready = true;
   for (const code of codesIn(x0, y0, x1, y1)) {
     const list = tiles.get(code);
@@ -378,9 +381,9 @@ function nearest(latlng) {
     for (const f of list) {
       if (f.x0 > qx + r || f.x1 < qx - r || f.y0 > qy + r || f.y1 < qy - r) continue;
       // 点のしるし（樋門・堰・カルバートの真ん中）は少し広めにとる
-      let d = Math.hypot(f.mx * W - cx, f.my * W - cy) - (f.k === 0 ? 2 : 4);
+      let d = Math.hypot(f.mx * W - cx, f.my * W - cy) - (f.k === 0 || f.k === 3 ? 2 : 4);
       for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(cx, cy, f.x[i - 1] * W, f.y[i - 1] * W, f.x[i] * W, f.y[i] * W));
-      if (d < bestD || (best && d === bestD && f.k !== 0)) { best = f; bestD = d; }
+      if (d < bestD || (best && d === bestD && RANK[f.k] > RANK[best.k])) { best = f; bestD = d; }
     }
   }
   return best;
@@ -393,11 +396,12 @@ function showFeature(f) {
     ll.length > 1 ? L.polyline(ll, { color: '#ffd43b', weight: lineW(map.getZoom()) + 8, opacity: .6, interactive: false }) : null,
     L.circleMarker([f.mlat, f.mlon], { radius: 11, color: '#111', weight: 2.5, fill: false, interactive: false }),
   ].filter(Boolean)).addTo(map);
-  const [name, date, shape] = (f.info || '||').split('|');
+  const [name, date, shape, road] = (f.info || '|||').split('|');
   const [subLabel, subValue] = SUBS[f.s] || ['種類', ''];
   const rows = [];
   rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
   rows.push([subLabel, subValue]);
+  if (road) rows.push(['道の名前', road]);
   if (shape) rows.push(['形', shape]);
   if (f.lat.length > 1 && !f.closed) rows.push([f.k === 2 ? '幅' : '長さ', f.len < 1 ? '1m 未満' : `約 ${Math.round(f.len).toLocaleString()} m`]);
   if (date) rows.push(['できた年月', date.replace(/^(\d{4})-0?(\d+)(?:-0?(\d+))?$/, (s, y, m, d) => `${y}年${m}月` + (d ? `${d}日` : ''))]);
@@ -417,7 +421,7 @@ map.on('click', e => {
   if (pick) { map.removeLayer(pick); pick = null; }
   $('info').innerHTML = map.getZoom() < MIN_ZOOM
     ? '<p class="info-empty">もう少し地図を拡大してから、しるしをクリックしてください。</p>'
-    : '<p class="info-empty">近くにしるしがありません。オレンジ・青・赤のしるしの上をクリックしてください。</p>';
+    : '<p class="info-empty">近くにしるしがありません。色のついたしるしの上をクリックしてください。</p>';
 });
 // しるしの上では指の形に
 let hoverReq = 0, hoverLL = null;

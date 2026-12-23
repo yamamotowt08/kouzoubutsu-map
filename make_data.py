@@ -41,12 +41,20 @@ REGIONS = {'japan': 'japan', 'kanto': 'japan/kanto', 'tohoku': 'japan/tohoku', '
 N03 = 'https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2024/N03-20240101_{}_GML.zip'
 
 # 種類（HTML の KINDS と同じ順番）と、細かい分け（HTML の SUBS と同じ）
-KIND_C, KIND_G, KIND_W = 0, 1, 2
-SUBS = ['river', 'stream', 'ditch', 'drain', 'canal', 'path', 'other',     # カルバート
+KIND_C, KIND_G, KIND_W, KIND_R = 0, 1, 2, 3
+SUBS = ['river', 'stream', 'ditch', 'drain', 'canal', 'other',            # カルバート（水路）
         'sluice_gate', 'floodgate', 'lock_gate',                           # 樋門・樋管・水門
-        'weir', 'dam']                                                     # 堰・床止め
+        'weir', 'dam',                                                     # 堰・床止め
+        'road', 'foot']                                                    # カルバート（道）
 SUB = {s: i for i, s in enumerate(SUBS)}
 WEIR_NAME = re.compile('堰|頭首工|床止|床固|落差工')
+# 道がくぐるカルバート：OSM では道路の短い「トンネル」で登録されていることが多い。
+# 山のトンネルと分けるため、長さ ROAD_MAX m までにする（茨城県で 10〜60m が約 1100 本、
+# 名前つきの山のトンネルはほぼ 60m より長い）。名前でカルバートとわかるものは長くても入れる
+ROAD_MAX, ROAD_MAX_NAMED = 60, 300
+BOX_NAME = re.compile('ボックス|カルバート|コルゲート|函渠|BOX|Box|アンダーパス')
+FOOT_HW = {'footway', 'path', 'cycleway', 'pedestrian', 'bridleway', 'steps'}
+SKIP_HW = {'corridor', 'elevator', 'platform', 'proposed', 'abandoned', 'razed', 'raceway', 'bus_stop'}
 Q = 1e5  # 座標は 1/100000 度（約 1m）の整数で持つ
 
 
@@ -68,11 +76,14 @@ def classify(tags):
 
 def classify_tags(tags):
     ww = tags.get('waterway')
+    hw = tags.get('highway')
+    if hw and not ww and tags.get('tunnel') in ('yes', 'culvert'):
+        if hw in SKIP_HW or 'level' in tags or 'indoor' in tags:
+            return None                  # 駅や建物の中の通路など
+        return KIND_R, SUB['foot' if hw in FOOT_HW else 'road']
     if tags.get('tunnel') == 'culvert' or tags.get('man_made') == 'culvert':
         if ww in ('river', 'stream', 'ditch', 'drain', 'canal'):
             return KIND_C, SUB[ww]
-        if 'highway' in tags:
-            return KIND_C, SUB['path']   # 道路の下をくぐる通路（ボックスカルバート）
         return KIND_C, SUB['other']
     if ww in ('sluice_gate', 'floodgate', 'lock_gate'):
         return KIND_G, SUB[ww]
@@ -85,12 +96,27 @@ def classify_tags(tags):
     return None
 
 
-def info_of(tags):
-    """画面に出す文字（名前｜できた年月｜形）"""
+def info_of(tags, kind):
+    """画面に出す文字（名前｜できた年月｜形｜くぐる道の名前）"""
     name = tags.get('name:ja') or tags.get('name') or ''
+    road = ''
+    if kind == KIND_R:
+        # 道の name は道路の名前。カルバートそのものの名前は tunnel:name
+        road = name or tags.get('ref', '')
+        name = tags.get('tunnel:name', '')
+        if not name and BOX_NAME.search(road):
+            name, road = road, ''
     date = tags.get('start_date', '')
     shape = {'box': '箱形', 'pipe': '管', 'arch': 'アーチ'}.get(tags.get('culvert', ''), '')
-    return f'{name}|{date}|{shape}' if (name or date or shape) else ''
+    return f'{name}|{date}|{shape}|{road}' if (name or date or shape or road) else ''
+
+
+def max_len(tags, kind):
+    """この長さ（m）より長ければ入れない。None は長さを見ない"""
+    if kind != KIND_R or tags.get('tunnel') == 'culvert':
+        return None
+    names = tags.get('tunnel:name', '') + tags.get('name', '')
+    return ROAD_MAX_NAMED if BOX_NAME.search(names) else ROAD_MAX
 
 
 def mesh_of(lat, lon):
@@ -191,7 +217,7 @@ def main():
         print(f'{pref_name}の中だけにします', flush=True)
 
     # 1 回目：構造物をさがす（点はそのまま位置がわかる。線は点の番号だけ）
-    feats = []           # [osm番号(点は−), 種類, 細かい分け, 文字, 位置 or 点の番号]
+    feats = []           # [osm番号(点は−), 種類, 細かい分け, 文字, 位置 or 点の番号, 長さの上限]
     need = set()
     keys = osmium.filter.KeyFilter('tunnel', 'waterway', 'man_made')
     print('1 回目：構造物をさがしています…', flush=True)
@@ -200,12 +226,13 @@ def main():
         c = classify(tags)
         if not c:
             continue
+        info = info_of(tags, c[0])
         if o.is_node():
-            if o.location.valid():
-                feats.append([-o.id, c[0], c[1], info_of(tags), [(o.location.lat, o.location.lon)]])
+            if o.location.valid() and c[0] != KIND_R:
+                feats.append([-o.id, c[0], c[1], info, [(o.location.lat, o.location.lon)], None])
         else:
             refs = [n.ref for n in o.nodes]
-            feats.append([o.id, c[0], c[1], info_of(tags), refs])
+            feats.append([o.id, c[0], c[1], info, refs, max_len(tags, c[0])])
             need.update(refs)
     print(f'  {len(feats)} 件（線の点 {len(need)} 個）', flush=True)
 
@@ -218,11 +245,13 @@ def main():
 
     # 区画ごとに分ける（線は長さの真ん中の点がある区画）
     tiles = {}
-    for oid, kind, sub, info, geo in feats:
+    for oid, kind, sub, info, geo, limit in feats:
         if oid > 0:
             geo = [loc[r] for r in geo if r in loc]
             if not geo:
                 continue
+        if limit and sum(dist_m(geo[i], geo[i + 1]) for i in range(len(geo) - 1)) > limit:
+            continue                     # 長いトンネル（山のトンネルなど）
         mid = middle(geo)
         code = mesh_of(*mid)
         if not code or (area and not area.contains(Point(mid[1], mid[0]))):
@@ -238,7 +267,7 @@ def main():
         infos, info_no = [''], {'': 0}
         rows = []
         s, w, n, e = 90.0, 180.0, -90.0, -180.0
-        counts = [0, 0, 0]
+        counts = [0, 0, 0, 0]
         for oid, kind, sub, info, geo, mid in items:
             if info not in info_no:
                 info_no[info] = len(infos)
@@ -255,15 +284,16 @@ def main():
                 s, w, n, e = min(s, lat), min(w, lon), max(n, lat), max(e, lon)
         body = json.dumps({'t': infos, 'f': rows}, ensure_ascii=False, separators=(',', ':'))
         (out / f'{code}.js').write_text(f"kzPut('{code}',{body});\n", encoding='utf-8')
-        index[code] = counts + [round(s, 4), round(w, 4), round(n, 4), round(e, 4)]
+        index[code] = {'c': counts, 'b': [round(s, 4), round(w, 4), round(n, 4), round(e, 4)]}
     meta = {'date': data_date(pbf), 'area': pref_name if area else '', 'tiles': index}
     if area:
         write_area(out, geom, pref_name)
     (out / 'index.js').write_text('kzIndex(' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ');\n',
                                   encoding='utf-8')
-    total = [sum(v[i] for v in index.values()) for i in range(3)]
+    total = [sum(v['c'][i] for v in index.values()) for i in range(4)]
     size = sum(p.stat().st_size for p in out.glob('*.js')) / 1024 / 1024
-    print(f'カルバート {total[0]}・樋門など {total[1]}・堰など {total[2]}  区画 {len(index)}  {size:.1f} MB  ({meta["date"]})')
+    print(f'カルバート（水路）{total[0]}・カルバート（道）{total[3]}・樋門など {total[1]}・堰など {total[2]}'
+          f'  区画 {len(index)}  {size:.1f} MB  ({meta["date"]})')
 
 
 if __name__ == '__main__':
