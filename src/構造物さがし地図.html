@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造物さがし地図</title>
+<meta name="description" content="OpenStreetMap に登録されているカルバート・樋門・樋管・水門・堰・床止めを地図に出します。しるしをクリックすると名前や長さが出ます。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #ffffff; --text: #1f2933; --sub: #52606d; --line: #d9e2ec;
+    --accent: #1f4e79; --accent-2: #2e75b6; --soft: #eef3f9; --ng: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161c; --card: #1b2129; --text: #e6eaef; --sub: #a6b0bb; --line: #2c3540;
+      --accent: #8cb8e6; --accent-2: #5b9bd8; --soft: #222b36; --ng: #ff8a80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161c; --card: #1b2129; --text: #e6eaef; --sub: #a6b0bb; --line: #2c3540;
+    --accent: #8cb8e6; --accent-2: #5b9bd8; --soft: #222b36; --ng: #ff8a80;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+         font-family: "游ゴシック", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif;
+         display: grid; grid-template-columns: clamp(290px, 30vw, 340px) minmax(0, 1fr); }
+  #side { height: 100vh; overflow-y: auto; padding: 18px 14px 24px; border-right: 1px solid var(--line); background: var(--bg); }
+  #mapWrap { position: relative; height: 100vh; }
+  #map { height: 100%; background: #dfe6ec; }
+  h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+  .lead { margin: 2px 0 12px; color: var(--sub); font-size: .88rem; }
+  .example { background: var(--soft); border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; font-size: .86rem; }
+  .ex-arrow { color: var(--accent-2); font-weight: bold; margin: 0 3px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-2); color: #fff;
+         align-items: center; justify-content: center; font-size: .8rem; flex: none; }
+  form { display: flex; gap: 6px; }
+  input[type=search] { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+                       background: var(--card); color: var(--text); }
+  button { font: inherit; font-weight: bold; border-radius: 8px; padding: 6px 12px; cursor: pointer;
+           border: 1px solid var(--accent-2); background: var(--accent-2); color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent-2) 55%, transparent); outline-offset: 1px; }
+  .hits { margin: 6px 0 0; padding: 0; list-style: none; font-size: .86rem; }
+  .hits a { color: var(--accent-2); cursor: pointer; text-decoration: none; display: block; padding: 2px 0; }
+  .hits a:hover { text-decoration: underline; }
+  .msg { color: var(--sub); font-size: .84rem; margin: 6px 0 0; min-height: 1.2em; }
+  .msg.ng { color: var(--ng); }
+  .legend { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+  .legend li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .legend .cnt { margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .mark { width: 16px; height: 16px; flex: none; display: inline-block; }
+  .count-note { font-size: .82rem; color: var(--sub); margin: 6px 0 0; }
+  .ctl { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 6px 8px; align-items: center; margin-top: 10px; font-size: .88rem; }
+  .ctl select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .info-empty { color: var(--sub); font-size: .88rem; margin: 0; }
+  .kind { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: bold; margin: 0 0 6px; }
+  .kind .mark { width: 20px; height: 20px; }
+  .kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 8px; font-size: .86rem; margin: 0; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: .86rem; }
+  .links a, .src a { color: var(--accent-2); }
+  .src { font-size: .76rem; color: var(--sub); margin: 14px 0 0; }
+  #zoomMsg { position: absolute; z-index: 1000; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #222;
+             border-radius: 8px; padding: 5px 14px; font-size: .9rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; white-space: nowrap; }
+  #loading { position: absolute; z-index: 1000; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: #333;
+             border-radius: 8px; padding: 4px 10px; font-size: .84rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; }
+  .leaflet-container { font-family: inherit; }
+  @media (max-width: 600px) {
+    body { display: flex; flex-direction: column; height: auto; }
+    #mapWrap { height: 58vh; order: -1; }
+    #side { height: auto; border-right: none; overflow: visible; }
+    #zoomMsg { white-space: normal; width: max-content; max-width: calc(100% - 100px); }
+  }
+</style>
+</head>
+<body>
+<aside id="side">
+  <h1>構造物さがし地図</h1>
+  <p class="lead" id="lead">カルバート・樋門・樋管・水門・堰・床止めを地図に出します。</p>
+  <p class="example">たとえば「水戸市」と入れてさがす<span class="ex-arrow">→</span>オレンジの線をクリック<span class="ex-arrow">→</span>「カルバート・○○川・長さ 約 20m」と出る</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>場所をさがす</h2>
+    <form id="searchForm">
+      <input type="search" id="q" placeholder="地名・住所" aria-label="地名・住所" autocomplete="off">
+      <button type="submit">さがす</button>
+    </form>
+    <ul class="hits" id="hits"></ul>
+    <p class="msg" id="searchMsg"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>しるしをクリック</h2>
+    <div id="info"><p class="info-empty">地図のしるしをクリックすると、ここに名前や長さが出ます。</p></div>
+  </section>
+
+  <section class="card">
+    <h2>この地図の中</h2>
+    <ul class="legend" id="legend"></ul>
+    <p class="count-note" id="countNote"></p>
+    <div class="ctl">
+      <label for="base">背景</label>
+      <select id="base">
+        <option value="pale">地図（うすい色）</option>
+        <option value="std">地図（ふつう）</option>
+        <option value="photo">航空写真</option>
+      </select>
+    </div>
+  </section>
+
+  <p class="src">OpenStreetMap（みんなで作っている地図）に登録されているものだけを出しています。登録されていない構造物は出ません。まちがいもあるので、台帳や現地で確かめてください。<br>
+  出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
+</aside>
+<div id="mapWrap">
+  <div id="map"></div>
+  <div id="zoomMsg">地図を拡大すると、しるしが出ます</div>
+  <div id="loading">読み込み中…</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+'use strict';
+// 種類と細かい分けは make_data.py と同じ順番
+const KINDS = [
+  { name: 'カルバート', color: '#e8590c', shape: 'line' },
+  { name: '樋門・樋管・水門', color: '#1971c2', shape: 'dot' },
+  { name: '堰・床止め', color: '#c2255c', shape: 'bar' },
+];
+const SUBS = [
+  ['水路の種類', '川'], ['水路の種類', '小川'], ['水路の種類', 'みぞ・小さな水路'], ['水路の種類', '排水路'],
+  ['水路の種類', '用水路'], ['くぐるもの', '道（人や車が通る）'], ['水路の種類', 'そのほか'],
+  ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '閘門（船を通す）'],
+  ['種類', '堰・床止め'], ['種類', '堰（頭首工）'],
+];
+const DATA_VER = 'dev';
+const MIN_ZOOM = 11;  // ここから、しるしを出す
+const KEEP = 24;      // 覚えておく区画の数（古いものから忘れる）
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// 凡例の小さな絵（地図のしるしと同じ形）
+function markSvg(k) {
+  const c = KINDS[k].color;
+  if (KINDS[k].shape === 'line') return `<svg class="mark" viewBox="0 0 16 16"><path d="M2 13 14 3" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M2 13 14 3" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+  if (KINDS[k].shape === 'dot') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`;
+  return `<svg class="mark" viewBox="0 0 16 16"><rect x="1.5" y="5" width="13" height="6" rx="1" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
+}
+$('legend').innerHTML = KINDS.map((k, i) =>
+  `<li>${markSvg(i)}<span>${esc(k.name)}</span><span class="cnt" id="cnt${i}">―</span></li>`).join('');
+
+// ---- 位置 → 0〜1 の地図座標（ウェブメルカトル）----
+const toX = lon => (lon + 180) / 360;
+const toY = lat => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+function distM(la1, lo1, la2, lo2) {
+  const c = Math.cos((la1 + la2) / 2 * Math.PI / 180);
+  return Math.hypot((la2 - la1) * 111320, (lo2 - lo1) * 111320 * c);
+}
+
+// ---- データ（data/*.js を script で読む。ファイルを開いて使うときも動くように）----
+let index = null;           // 区画 → {counts, x0,y0,x1,y1}
+const tiles = new Map();    // 区画 → 構造物の配列 か Promise
+const waiting = new Map();
+let loadingCount = 0;
+function setLoading(d) { loadingCount += d; $('loading').style.display = loadingCount > 0 ? 'block' : 'none'; }
+function loadScript(src) {
+  return new Promise((ok, ng) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = ng;
+    document.head.appendChild(s);
+  });
+}
+window.kzPut = (code, data) => { const r = waiting.get(code); if (r) { waiting.delete(code); r(data); } };
+window.kzIndex = meta => {
+  index = new Map();
+  // v = [カルバート, 樋門など, 堰など, 南, 西, 北, 東]。y は北ほど小さい
+  for (const [code, v] of Object.entries(meta.tiles))
+    index.set(code, { x0: toX(v[4]), x1: toX(v[6]), y0: toY(v[5]), y1: toY(v[3]) });
+  if (meta.date) $('dataDate').textContent = `、${meta.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')} 時点`;
+  if (meta.area) {
+    $('lead').textContent = `${meta.area}の中にあるカルバート・樋門・樋管・水門・堰・床止めを地図に出します。`;
+    $('areaSrc').innerHTML = '県のふちは<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>（国土交通省）を加工。';
+    loadScript(`data/area.js?v=${DATA_VER}`).catch(() => {});
+  }
+  layer.redraw();
+  updateCount();
+};
+window.kzArea = a => {
+  const rings = a.rings.map(r => { const ll = []; for (let i = 0; i < r.length; i += 2) ll.push([r[i], r[i + 1]]); return ll; });
+  const outline = L.polygon(rings, { color: '#333', weight: 2, dashArray: '6 5', fill: false, interactive: false }).addTo(map);
+  if (!location.hash) map.fitBounds(outline.getBounds());
+};
+
+function decode(data) {
+  const out = [];
+  for (const [id, k, s, t, pts] of data.f) {
+    const lat = [], lon = [];
+    let y = 0, x = 0;
+    for (let i = 0; i < pts.length; i += 2) { y += pts[i]; x += pts[i + 1]; lat.push(y / 1e5); lon.push(x / 1e5); }
+    const f = { id, k, s, info: data.t[t] || '', lat, lon, x: lon.map(toX), y: lat.map(toY), len: 0 };
+    const seg = [];
+    for (let i = 1; i < lat.length; i++) { const d = distM(lat[i - 1], lon[i - 1], lat[i], lon[i]); seg.push(d); f.len += d; }
+    const n = lat.length;
+    f.closed = n >= 4 && lat[0] === lat[n - 1] && lon[0] === lon[n - 1];
+    if (f.closed) {
+      // 囲み（面）で登録されているものは、中心にしるし
+      f.mlat = lat.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+      f.mlon = lon.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+    } else {
+      // 線の長さの真ん中に、しるしの点
+      let mi = 0, run = 0, t2 = 0;
+      for (; mi < seg.length; mi++) { if (run + seg[mi] >= f.len / 2 && seg[mi] > 0) { t2 = (f.len / 2 - run) / seg[mi]; break; } run += seg[mi]; }
+      if (mi >= seg.length) { mi = 0; t2 = 0; }
+      const j = Math.min(mi + 1, n - 1);
+      f.mlat = lat[mi] + (lat[j] - lat[mi]) * t2; f.mlon = lon[mi] + (lon[j] - lon[mi]) * t2;
+    }
+    f.mx = toX(f.mlon); f.my = toY(f.mlat);
+    f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
+    out.push(f);
+  }
+  // 重ねる順：カルバート → 堰 → 樋門（小さな点が線にかくれないように）
+  const order = [0, 2, 1];
+  out.sort((a, b) => order[a.k] - order[b.k]);
+  return out;
+}
+function getTile(code) {
+  if (tiles.has(code)) {
+    const v = tiles.get(code);
+    tiles.delete(code); tiles.set(code, v); // 最近使った順
+    return Promise.resolve(v);
+  }
+  const p = (async () => {
+    setLoading(1);
+    try {
+      const got = new Promise(r => waiting.set(code, r));
+      await loadScript(`data/${code}.js?v=${DATA_VER}`);
+      const list = decode(await got);
+      tiles.delete(code); tiles.set(code, list);
+      for (const [k, v] of tiles) { if (tiles.size <= KEEP) break; if (Array.isArray(v)) tiles.delete(k); }
+      return list;
+    } catch (e) {
+      waiting.delete(code); tiles.delete(code);
+      return [];
+    } finally { setLoading(-1); }
+  })();
+  tiles.set(code, p);
+  return p;
+}
+// 0〜1 座標の範囲にかかる区画
+function codesIn(x0, y0, x1, y1) {
+  if (!index) return [];
+  const r = [];
+  for (const [code, t] of index) if (t.x0 <= x1 && t.x1 >= x0 && t.y0 <= y1 && t.y1 >= y0) r.push(code);
+  return r;
+}
+
+// ---- 地図 ----
+const map = L.map('map', { minZoom: 5, maxZoom: 18 }).setView([36.2, 138.0], 5);
+const GSI = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+const bases = {
+  pale: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: GSI }),
+  std: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: GSI }),
+  photo: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: GSI }),
+};
+let base = bases.pale.addTo(map);
+$('base').addEventListener('change', e => {
+  map.removeLayer(base);
+  base = bases[e.target.value].addTo(map);
+  base.bringToBack();
+});
+
+const lineW = z => z >= 16 ? 5 : z >= 14 ? 4 : 3;
+const dotR = z => z >= 15 ? 6 : 5;
+function drawFeature(ctx, f, ox, oy, W, z) {
+  const c = KINDS[f.k].color;
+  const px = f.x.map(v => v * W - ox), py = f.y.map(v => v * W - oy);
+  const mx = f.mx * W - ox, my = f.my * W - oy;
+  const w = lineW(z) + (f.k === 2 ? 1 : 0) - (f.k === 1 ? 1 : 0);
+  if (px.length > 1) {
+    const path = () => { ctx.beginPath(); ctx.moveTo(px[0], py[0]); for (let i = 1; i < px.length; i++) ctx.lineTo(px[i], py[i]); };
+    ctx.lineCap = ctx.lineJoin = f.k === 2 ? 'butt' : 'round';
+    path(); ctx.lineWidth = w + 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+    path(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
+  }
+  // 短くて線が見えないときも、真ん中にしるし
+  if (f.k === 1) {
+    ctx.beginPath(); ctx.arc(mx, my, dotR(z), 0, 2 * Math.PI);
+    ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+  } else if (f.k === 0) {
+    ctx.beginPath(); ctx.arc(mx, my, z >= 15 ? 3.5 : 3, 0, 2 * Math.PI);
+    ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  } else {
+    ctx.fillStyle = c; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(mx - 6, my - 3, 12, 6); ctx.fill(); ctx.stroke();
+  }
+}
+const KzLayer = L.GridLayer.extend({
+  createTile(coords, done) {
+    const size = this.getTileSize();
+    const tile = document.createElement('canvas');
+    const ratio = window.devicePixelRatio || 1;
+    tile.width = size.x * ratio; tile.height = size.y * ratio;
+    const z = coords.z, W = size.x * Math.pow(2, z);
+    const ox = coords.x * size.x, oy = coords.y * size.y;
+    const m = 12 / W; // しるしがはみ出す分
+    const x0 = ox / W - m, x1 = (ox + size.x) / W + m, y0 = oy / W - m, y1 = (oy + size.y) / W + m;
+    Promise.all(codesIn(x0, y0, x1, y1).map(getTile)).then(lists => {
+      const ctx = tile.getContext('2d');
+      ctx.scale(ratio, ratio);
+      const hits = [];
+      for (const list of lists) for (const f of list) if (f.x0 <= x1 && f.x1 >= x0 && f.y0 <= y1 && f.y1 >= y0) hits.push(f);
+      const order = [0, 2, 1];
+      hits.sort((a, b) => order[a.k] - order[b.k]);
+      for (const f of hits) drawFeature(ctx, f, ox, oy, W, z);
+      done(null, tile);
+      scheduleCount();
+    });
+    return tile;
+  },
+});
+const layer = new KzLayer({ minZoom: MIN_ZOOM, maxZoom: 18, zIndex: 5,
+  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' }).addTo(map);
+
+// ---- この地図の中の数 ----
+let countTimer = 0;
+function scheduleCount() { clearTimeout(countTimer); countTimer = setTimeout(updateCount, 150); }
+function updateCount() {
+  const low = map.getZoom() < MIN_ZOOM;
+  $('zoomMsg').style.display = low ? 'block' : 'none';
+  if (low || !index) {
+    KINDS.forEach((k, i) => { $('cnt' + i).textContent = '―'; });
+    $('countNote').textContent = index ? '地図を拡大すると数が出ます（市町村が入るくらいまで）。' : '';
+    return;
+  }
+  const b = map.getBounds();
+  const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
+  const n = [0, 0, 0];
+  let ready = true;
+  for (const code of codesIn(x0, y0, x1, y1)) {
+    const list = tiles.get(code);
+    if (!Array.isArray(list)) { ready = false; continue; }
+    for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) n[f.k]++;
+  }
+  KINDS.forEach((k, i) => { $('cnt' + i).textContent = `${n[i].toLocaleString()} か所`; });
+  $('countNote').textContent = ready ? '' : '読み込み中…';
+}
+map.on('moveend zoomend', updateCount);
+
+// ---- 位置を URL に残す（再読み込みしても同じ所、URL を送れば同じ所が開く）----
+function readHash() {
+  const m = location.hash.match(/^#(\d+)\/(-?[\d.]+)\/(-?[\d.]+)/);
+  if (m) map.setView([+m[2], +m[3]], +m[1]);
+}
+readHash();
+map.on('moveend', () => {
+  const c = map.getCenter();
+  history.replaceState(null, '', `#${map.getZoom()}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);
+});
+window.addEventListener('hashchange', readHash);
+
+// ---- クリックした所にいちばん近いしるし ----
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function nearest(latlng) {
+  if (!index || map.getZoom() < MIN_ZOOM) return null;
+  const W = 256 * Math.pow(2, map.getZoom());
+  const cx = toX(latlng.lng) * W, cy = toY(latlng.lat) * W;
+  const r = 10 / W, qx = cx / W, qy = cy / W;
+  let best = null, bestD = 10;
+  for (const code of codesIn(qx - r, qy - r, qx + r, qy + r)) {
+    const list = tiles.get(code);
+    if (!Array.isArray(list)) continue;
+    for (const f of list) {
+      if (f.x0 > qx + r || f.x1 < qx - r || f.y0 > qy + r || f.y1 < qy - r) continue;
+      // 点のしるし（樋門・堰・カルバートの真ん中）は少し広めにとる
+      let d = Math.hypot(f.mx * W - cx, f.my * W - cy) - (f.k === 0 ? 2 : 4);
+      for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(cx, cy, f.x[i - 1] * W, f.y[i - 1] * W, f.x[i] * W, f.y[i] * W));
+      if (d < bestD || (best && d === bestD && f.k !== 0)) { best = f; bestD = d; }
+    }
+  }
+  return best;
+}
+let pick = null;
+function showFeature(f) {
+  if (pick) map.removeLayer(pick);
+  const ll = f.lat.map((v, i) => [v, f.lon[i]]);
+  pick = L.layerGroup([
+    ll.length > 1 ? L.polyline(ll, { color: '#ffd43b', weight: lineW(map.getZoom()) + 8, opacity: .6, interactive: false }) : null,
+    L.circleMarker([f.mlat, f.mlon], { radius: 11, color: '#111', weight: 2.5, fill: false, interactive: false }),
+  ].filter(Boolean)).addTo(map);
+  const [name, date, shape] = (f.info || '||').split('|');
+  const [subLabel, subValue] = SUBS[f.s] || ['種類', ''];
+  const rows = [];
+  rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
+  rows.push([subLabel, subValue]);
+  if (shape) rows.push(['形', shape]);
+  if (f.lat.length > 1 && !f.closed) rows.push([f.k === 2 ? '幅' : '長さ', f.len < 1 ? '1m 未満' : `約 ${Math.round(f.len).toLocaleString()} m`]);
+  if (date) rows.push(['できた年月', date.replace(/^(\d{4})-0?(\d+)(?:-0?(\d+))?$/, (s, y, m, d) => `${y}年${m}月` + (d ? `${d}日` : ''))]);
+  const lat = f.mlat.toFixed(6), lon = f.mlon.toFixed(6);
+  rows.push(['緯度・経度', `${lat}, ${lon}`]);
+  const osm = `https://www.openstreetmap.org/${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`;
+  $('info').innerHTML =
+    `<p class="kind">${markSvg(f.k)}${esc(KINDS[f.k].name)}</p>` +
+    `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` +
+    `<p class="links"><a href="https://maps.gsi.go.jp/#18/${lat}/${lon}/" target="_blank" rel="noopener">地理院地図で見る</a>` +
+    `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google マップで見る</a>` +
+    `<a href="${osm}" target="_blank" rel="noopener">OpenStreetMap で見る</a></p>`;
+}
+map.on('click', e => {
+  const f = nearest(e.latlng);
+  if (f) { showFeature(f); return; }
+  if (pick) { map.removeLayer(pick); pick = null; }
+  $('info').innerHTML = map.getZoom() < MIN_ZOOM
+    ? '<p class="info-empty">もう少し地図を拡大してから、しるしをクリックしてください。</p>'
+    : '<p class="info-empty">近くにしるしがありません。オレンジ・青・赤のしるしの上をクリックしてください。</p>';
+});
+// しるしの上では指の形に
+let hoverReq = 0, hoverLL = null;
+map.on('mousemove', e => {
+  hoverLL = e.latlng;
+  if (hoverReq) return;
+  hoverReq = requestAnimationFrame(() => {
+    hoverReq = 0;
+    map.getContainer().style.cursor = nearest(hoverLL) ? 'pointer' : '';
+  });
+});
+
+// ---- 場所をさがす（国土地理院の地名検索）----
+let searchNo = 0;
+$('searchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const no = ++searchNo; // 前の検索の答えがあとから来ても使わない
+  const q = $('q').value.trim();
+  const msg = $('searchMsg'), hits = $('hits');
+  hits.innerHTML = ''; msg.className = 'msg'; msg.textContent = '';
+  if (!q) return;
+  msg.textContent = 'さがしています…';
+  try {
+    const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
+    const list = (await res.json()).slice(0, 8);
+    if (no !== searchNo) return;
+    if (!list.length) { msg.className = 'msg ng'; msg.textContent = '見つかりませんでした。ほかの書き方でためしてください。'; return; }
+    const go = f => { const [lng, lat] = f.geometry.coordinates; map.setView([lat, lng], 14); };
+    go(list[0]);
+    msg.textContent = list.length > 1 ? 'ほかの候補：' : `「${list[0].properties.title}」に移動しました。`;
+    list.slice(1).forEach(f => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.textContent = f.properties.title; a.tabIndex = 0;
+      a.addEventListener('click', () => go(f));
+      a.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(f); });
+      li.appendChild(a); hits.appendChild(li);
+    });
+    if (list.length > 1) hits.insertAdjacentHTML('afterbegin', `<li>いま：${esc(list[0].properties.title)}</li>`);
+  } catch (err) {
+    if (no !== searchNo) return;
+    msg.className = 'msg ng'; msg.textContent = '地名検索につながりませんでした。インターネットにつながっているか確かめてください。';
+  }
+});
+
+// ---- はじめ ----
+updateCount();
+loadScript(`data/index.js?v=${DATA_VER}`).catch(() => {
+  $('countNote').textContent = 'data フォルダが見つかりません。HTML と data フォルダを同じ場所に置いてください。';
+});
+</script>
+</body>
+</html>

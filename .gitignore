@@ -1,0 +1,7 @@
+# ダウンロードした大きなデータ・作業用
+work/
+.venv/
+# 配る ZIP を作るときにできるもの
+dist/
+_test.html
+__pycache__/
