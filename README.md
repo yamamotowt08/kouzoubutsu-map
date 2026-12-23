@@ -19,9 +19,15 @@ OpenStreetMap に登録されている **カルバート（水路や道が下を
 
 地図は市町村が入るくらいまで拡大すると、しるしが出ます。
 
-## ファイルで使うとき
+## アプリ（EXE）で使うとき
 
-`kouzoubutsu-map-html.zip` を展開して、中の `index.html` をダブルクリックで開きます。
+リリースの `KouzoubutsuMap.zip` を展開して、`構造物さがし地図.exe` をダブルクリックします。
+データは EXE の中に入っています。背景の地図を出すのにインターネットが要ります。
+（Windows 10・11 の「Microsoft Edge WebView2 ランタイム」を使います。ふつうは最初から入っています）
+
+## HTML で使うとき
+
+リリースの `kouzoubutsu-map-html.zip` を展開して、中の `index.html` をダブルクリックで開きます。
 `index.html` と `data` フォルダは同じ場所に置いたままにしてください。
 背景の地図を出すのにインターネットが要ります。
 
@@ -44,4 +50,5 @@ python3 -m venv .venv && .venv/bin/pip install osmium shapely
 .venv/bin/python make_data.py --region kanto --pref 08   # 茨城県（関東のデータ 約 530MB をダウンロード）
 .venv/bin/python make_data.py                            # 日本全体（約 2.6GB）
 python3 build.py                                         # index.html と dist/kouzoubutsu-map-html.zip
+PATH=$HOME/.dotnet:$PATH python3 build_app.py            # 上に加えて EXE（dist/KouzoubutsuMap.zip）
 ```

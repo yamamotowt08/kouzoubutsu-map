@@ -5,3 +5,6 @@ work/
 dist/
 _test.html
 __pycache__/
+app/bin/
+app/obj/
+*.exe

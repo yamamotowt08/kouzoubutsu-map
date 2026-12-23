@@ -1,16 +1,25 @@
-﻿構造物さがし地図（HTML 版）に入っている部品とデータの利用条件です。
+﻿構造物さがし地図（構造物さがし地図.exe・HTML 版）に入っている部品とデータの利用条件です。
 
 1. Leaflet 1.9.4（地図を出す部品）
    https://leafletjs.com
    利用条件：BSD 2-Clause License（下に全文）
 
-2. 構造物のデータ：OpenStreetMap（© OpenStreetMap contributors）
+2. Microsoft Edge WebView2 SDK 1.0.4314.35（EXE の中の Microsoft.Web.WebView2.Core.dll・
+   Microsoft.Web.WebView2.WinForms.dll・WebView2Loader.dll）
+   https://www.nuget.org/packages/Microsoft.Web.WebView2/
+
+3. 構造物のデータ：OpenStreetMap（© OpenStreetMap contributors）
    https://www.openstreetmap.org/copyright
    Geofabrik が配っている日本全体のデータ（https://download.geofabrik.de/asia/japan.html）から、
-   カルバート・樋門・樋管・水門・堰・床止めをとりだして作りました。
+   カルバート（水路・道）・樋門・樋管・水門・堰・床止めをとりだして作りました。
    利用条件：Open Data Commons Open Database License（ODbL）1.0
    https://opendatacommons.org/licenses/odbl/1-0/
-   data フォルダの中身は ODbL のデータベースです。使うときは「© OpenStreetMap contributors」と書いてください。
+   構造物のデータ（HTML 版の data フォルダ・EXE の中）は ODbL のデータベースです。
+   使うときは「© OpenStreetMap contributors」と書いてください。
+
+4. 県のふち（県だけの版）：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成
+   https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html
+   利用条件：オープンデータ（CC BY 4.0、国土数値情報ダウンロードサイトコンテンツ利用規約（政府標準利用規約準拠版））
 
 背景の地図は国土地理院の地理院タイル（淡色地図・標準地図・写真）、場所さがしは国土地理院の地名検索を使っています。
 https://maps.gsi.go.jp/development/ichiran.html
@@ -45,3 +54,33 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+======================================================================
+Microsoft Edge WebView2 SDK
+======================================================================
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors 
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
