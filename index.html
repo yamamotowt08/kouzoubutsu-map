@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>構造物さがし地図</title>
-<meta name="description" content="OpenStreetMap に登録されているカルバート（水路・道がくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。しるしをクリックすると名前や長さが出ます。">
+<meta name="description" content="OpenStreetMap と地理院地図から、カルバート（水路・道がくぐる所）・樋門・樋管・水門・堰・床止めと、カルバートの候補（推定）を地図に出します。しるしをクリックすると名前や長さが出ます。">
 <style>
 .leaflet-image-layer,.leaflet-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane,.leaflet-pane>canvas,.leaflet-pane>svg,.leaflet-tile,.leaflet-tile-container,.leaflet-zoom-box{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:0 0}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer{max-width:none!important;max-height:none!important;width:auto;padding:0}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,.4)}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto}.leaflet-bottom,.leaflet-top{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity .2s linear;-moz-transition:opacity .2s linear;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-pan-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-control,.leaflet-popup-pane{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-image-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-image-layer.leaflet-interactive,.leaflet-marker-icon.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,.5)}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:.75rem;line-height:1.5}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,.65);border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:#000}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block}.leaflet-bar a:focus,.leaflet-bar a:hover{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4);background:#fff;border-radius:5px}.leaflet-control-layers-toggle{background-image:url(images/layers.png);width:36px;height:36px}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(images/layers-2x.png);background-size:26px 26px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px}.leaflet-default-icon-path{background-image:url(images/marker-icon.png)}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,.8);margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:focus,.leaflet-control-attribution a:hover{text-decoration:underline}.leaflet-attribution-flag{display:inline!important;vertical-align:baseline!important;width:1em;height:.6669em}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,.8);text-shadow:1px 1px #fff}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers{box-shadow:none}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers{border:2px solid rgba(0,0,0,.2);background-clip:padding-box}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#333;box-shadow:0 3px 14px rgba(0,0,0,.4)}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:0 0}.leaflet-container a.leaflet-popup-close-button:focus,.leaflet-container a.leaflet-popup-close-button:hover{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto}.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before,.leaflet-tooltip-top:before{position:absolute;pointer-events:none;border:6px solid transparent;background:0 0;content:""}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -63,6 +63,11 @@
   .kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 8px; font-size: .86rem; margin: 0; }
   .kv dt { color: var(--sub); }
   .kv dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .note { margin: 0 0 6px; font-size: .82rem; color: var(--sub); }
+  .photo { position: relative; height: 180px; overflow: hidden; border-radius: 8px; margin: 8px 0 0; background: #c8d0d8; cursor: pointer; }
+  .photo img { position: absolute; width: 256px; height: 256px; max-width: none; }
+  .photo .cross { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 3px solid #ffd43b; border-radius: 50%; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; }
+  .photo .cap { position: absolute; left: 6px; bottom: 3px; font-size: .72rem; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: .86rem; }
   .links a, .src a { color: var(--accent-2); }
   .src { font-size: .76rem; color: var(--sub); margin: 14px 0 0; }
@@ -86,7 +91,7 @@
 <body>
 <aside id="side">
   <h1>構造物さがし地図</h1>
-  <p class="lead" id="lead">カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。</p>
+  <p class="lead" id="lead">カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。もっと拡大すると、地理院地図からも取り出して、カルバートの候補（推定）も出します。</p>
   <p class="example">たとえば「つくば市」と入れてさがす<span class="ex-arrow">→</span>紫の線をクリック<span class="ex-arrow">→</span>「カルバート（道）・長さ 約 30m」と出る</p>
 
   <section class="card">
@@ -127,7 +132,7 @@
   <p class="dl" id="dl" hidden>ダウンロード：<a href="download/KouzoubutsuMap.zip">アプリ（EXE）</a><a href="download/kouzoubutsu-map-html.zip">HTML 版</a></p>
 
   <p class="src">OpenStreetMap（みんなで作っている地図）に登録されているものだけを出しています。登録されていない構造物は出ません。まちがいもあるので、台帳や現地で確かめてください。<br>
-  出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
+  出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。拡大したときのしるしと候補は<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>（国土地理院）を加工。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
 </aside>
 <div id="mapWrap">
   <div id="map"></div>
@@ -145,16 +150,22 @@ const KINDS = [
   { name: '樋門・樋管・水門', color: '#1971c2', shape: 'dot' },
   { name: '堰・床止め', color: '#c2255c', shape: 'bar' },
   { name: 'カルバート（道）', color: '#7048e8', shape: 'line' },
+  { name: 'カルバートの候補（推定）', color: '#f59f00', shape: 'ring' },
 ];
-const LEGEND = [0, 3, 1, 2]; // 凡例にならべる順
-const RANK = [0, 2, 3, 1];   // 重ねる順（大きいほど上。小さな点が線にかくれないように）
+const LEGEND = [0, 3, 1, 2, 4]; // 凡例にならべる順
+const RANK = [1, 3, 4, 2, 0];   // 重ねる順（大きいほど上。小さな点が線にかくれないように。候補はいちばん下）
 const SUBS = [
   ['水路の種類', '川'], ['水路の種類', '小川'], ['水路の種類', 'みぞ・小さな水路'], ['水路の種類', '排水路'],
   ['水路の種類', '用水路'], ['水路の種類', 'そのほか'],
   ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '水門・閘門'],
   ['種類', '堰・床止め'], ['種類', '堰（頭首工）'],
   ['くぐるもの', '車の通る道'], ['くぐるもの', '歩道・自転車道'],
+  // ここから地理院地図から取り出したもの
+  ['水路の種類', '人工水路（地下）'],
+  ['交わるもの', '道路と水路（橋の印なし）'], ['交わるもの', '鉄道と水路（橋の印なし）'],
+  ['交わるもの', '道路と高速道路（橋の印なし）'],
 ];
+const SRC = { osm: 'OpenStreetMap', gsi: '地理院地図', est: '推定（地理院地図の道・鉄道と水路）' };
 const DATA_VER = '61483db1';
 // ここから、しるしを出す。数が少ないとき（県だけの版など）は、県全体が見える広さから出す
 let MIN_ZOOM = 11;
@@ -168,6 +179,7 @@ function markSvg(k) {
   const c = KINDS[k].color;
   if (KINDS[k].shape === 'line') return `<svg class="mark" viewBox="0 0 16 16"><path d="M2 13 14 3" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M2 13 14 3" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
   if (KINDS[k].shape === 'dot') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`;
+  if (KINDS[k].shape === 'ring') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="${c}" stroke-width="3"/></svg>`;
   return `<svg class="mark" viewBox="0 0 16 16"><rect x="1.5" y="5" width="13" height="6" rx="1" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
 }
 $('legend').innerHTML = LEGEND.map(i =>
@@ -229,29 +241,32 @@ function decode(data) {
     const lat = [], lon = [];
     let y = 0, x = 0;
     for (let i = 0; i < pts.length; i += 2) { y += pts[i]; x += pts[i + 1]; lat.push(y / 1e5); lon.push(x / 1e5); }
-    const f = { id, k, s, info: data.t[t] || '', lat, lon, x: lon.map(toX), y: lat.map(toY), len: 0 };
-    const seg = [];
-    for (let i = 1; i < lat.length; i++) { const d = distM(lat[i - 1], lon[i - 1], lat[i], lon[i]); seg.push(d); f.len += d; }
-    const n = lat.length;
-    f.closed = n >= 4 && lat[0] === lat[n - 1] && lon[0] === lon[n - 1];
-    if (f.closed) {
-      // 囲み（面）で登録されているものは、中心にしるし
-      f.mlat = lat.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
-      f.mlon = lon.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
-    } else {
-      // 線の長さの真ん中に、しるしの点
-      let mi = 0, run = 0, t2 = 0;
-      for (; mi < seg.length; mi++) { if (run + seg[mi] >= f.len / 2 && seg[mi] > 0) { t2 = (f.len / 2 - run) / seg[mi]; break; } run += seg[mi]; }
-      if (mi >= seg.length) { mi = 0; t2 = 0; }
-      const j = Math.min(mi + 1, n - 1);
-      f.mlat = lat[mi] + (lat[j] - lat[mi]) * t2; f.mlon = lon[mi] + (lon[j] - lon[mi]) * t2;
-    }
-    f.mx = toX(f.mlon); f.my = toY(f.mlat);
-    f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
-    out.push(f);
+    out.push(finish({ id, src: 'osm', k, s, info: data.t[t] || '', lat, lon, x: lon.map(toX), y: lat.map(toY) }));
   }
   out.sort((a, b) => RANK[a.k] - RANK[b.k]);
   return out;
+}
+// 長さ・真ん中の点・広がりを計算する
+function finish(f) {
+  const { lat, lon } = f, n = lat.length, seg = [];
+  f.len = 0;
+  for (let i = 1; i < n; i++) { const d = distM(lat[i - 1], lon[i - 1], lat[i], lon[i]); seg.push(d); f.len += d; }
+  f.closed = n >= 4 && lat[0] === lat[n - 1] && lon[0] === lon[n - 1];
+  if (f.closed) {
+    // 囲み（面）で登録されているものは、中心にしるし
+    f.mlat = lat.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+    f.mlon = lon.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+  } else {
+    // 線の長さの真ん中に、しるしの点
+    let mi = 0, run = 0, t2 = 0;
+    for (; mi < seg.length; mi++) { if (run + seg[mi] >= f.len / 2 && seg[mi] > 0) { t2 = (f.len / 2 - run) / seg[mi]; break; } run += seg[mi]; }
+    if (mi >= seg.length) { mi = 0; t2 = 0; }
+    const j = Math.min(mi + 1, n - 1);
+    f.mlat = lat[mi] + (lat[j] - lat[mi]) * t2; f.mlon = lon[mi] + (lon[j] - lon[mi]) * t2;
+  }
+  f.mx = toX(f.mlon); f.my = toY(f.mlat);
+  f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
+  return f;
 }
 function getTile(code) {
   if (tiles.has(code)) {
@@ -284,6 +299,265 @@ function codesIn(x0, y0, x1, y1) {
   return r;
 }
 
+// ---- 地理院地図（ベクトルタイル）から取り出す ----
+// 地図をズーム GSI_ZOOM まで拡大すると、見えている所の地理院地図のデータ（ズーム 14 のタイル、約 2km 四方）を読み、
+// せき・水門・人工水路（地下）・短い道のトンネルのしるしと、道・鉄道と水路が交わる所（カルバートの候補）を足す。
+// 地物コードは「地理院地図Vector 地物コード及び表示ズームレベル一覧」による
+const GSI_ZOOM = 14, GZ = 14, GN = 1 << GZ;
+const GSI_URL = 'https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/';
+const GSI_KEEP = 150;              // 覚えておくタイルの数
+const gsiTiles = new Map();        // "x/y" → しるしの配列 か Promise
+const ROAD_NORMAL = new Set([2701, 2711, 2721, 2731]);  // 道路・庭園路・徒歩道・石段の通常部（橋・トンネルでない）
+const ROAD_TUNNEL = new Set([2704, 2714, 2724, 2734]);  // それぞれのトンネル
+const WATER_LINE = new Set([5301, 5302, 5321]);         // 1 本の線でかく川・水路、枯れ川、人工水路（空間）
+const ROAD_MAX = 60;               // これより長い（つながった）トンネルは山のトンネルなどとして外す
+const SUB_GATE = 6, SUB_WEIR = 9, SUB_ROAD = 11, SUB_FOOT = 12, SUB_UNDER = 13, SUB_X_ROAD = 14, SUB_X_RAIL = 15, SUB_X_MOTOR = 16;
+
+// ベクトルタイル（Mapbox Vector Tile）を読む小さなしくみ
+class Pbf {
+  constructor(b) { this.b = b; this.p = 0; }
+  varint() { let r = 0, m = 1, c; do { c = this.b[this.p++]; r += (c & 0x7f) * m; m *= 128; } while (c >= 0x80); return r; }
+  bytes() { const n = this.varint(), s = this.p; this.p += n; return this.b.subarray(s, this.p); }
+  skip(wt) { if (wt === 0) this.varint(); else if (wt === 1) this.p += 8; else if (wt === 2) this.p += this.varint(); else if (wt === 5) this.p += 4; }
+  *fields() { while (this.p < this.b.length) { const t = this.varint(); yield [t >> 3, t & 7]; } }
+}
+const utf8 = new TextDecoder();
+function mvtValue(b) {
+  const pb = new Pbf(b), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  for (const [f, wt] of pb.fields()) {
+    if (f === 1) return utf8.decode(pb.bytes());
+    if (f === 2) { const v = dv.getFloat32(pb.p, true); pb.p += 4; return v; }
+    if (f === 3) { const v = dv.getFloat64(pb.p, true); pb.p += 8; return v; }
+    if (f === 4 || f === 5) return pb.varint();
+    if (f === 6) { const v = pb.varint(); return v % 2 ? -(v + 1) / 2 : v / 2; }
+    if (f === 7) return !!pb.varint();
+    pb.skip(wt);
+  }
+  return null;
+}
+// { 層の名前: { extent, features: [{ props, geom: [[[x, y], …], …] }] } }
+function decodeMvt(buf) {
+  const layers = {}, top = new Pbf(buf);
+  for (const [f, wt] of top.fields()) {
+    if (f !== 3) { top.skip(wt); continue; }
+    const pb = new Pbf(top.bytes()), L = { name: '', extent: 4096, keys: [], values: [], raw: [], features: [] };
+    for (const [g, wt2] of pb.fields()) {
+      if (g === 1) L.name = utf8.decode(pb.bytes());
+      else if (g === 2) L.raw.push(pb.bytes());
+      else if (g === 3) L.keys.push(utf8.decode(pb.bytes()));
+      else if (g === 4) L.values.push(mvtValue(pb.bytes()));
+      else if (g === 5) L.extent = pb.varint();
+      else pb.skip(wt2);
+    }
+    for (const r of L.raw) {
+      const fp = new Pbf(r), feat = { props: {}, geom: [] };
+      let geo = null;
+      for (const [h, wt3] of fp.fields()) {
+        if (h === 2) { const t = new Pbf(fp.bytes()); while (t.p < t.b.length) { const k = t.varint(), v = t.varint(); feat.props[L.keys[k]] = L.values[v]; } }
+        else if (h === 4) geo = fp.bytes();
+        else fp.skip(wt3);
+      }
+      if (geo) {
+        const g = new Pbf(geo), zz = n => (n >>> 1) ^ -(n & 1);
+        let x = 0, y = 0, cur = null;
+        while (g.p < geo.length) {
+          const ci = g.varint(), cmd = ci & 7, cnt = ci >> 3;
+          if (cmd === 1 || cmd === 2) {
+            for (let i = 0; i < cnt; i++) {
+              x += zz(g.varint()); y += zz(g.varint());
+              if (cmd === 1) { cur = [[x, y]]; feat.geom.push(cur); } else if (cur) cur.push([x, y]);
+            }
+          } else if (cmd === 7 && cur) cur.push(cur[0]);
+        }
+      }
+      L.features.push(feat);
+    }
+    delete L.raw;
+    layers[L.name] = L;
+  }
+  return layers;
+}
+
+// 0〜1 の地図座標の線から、しるしを作る
+const yToLat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v))) * 180 / Math.PI;
+function gsiFeature(src, k, s, pts) {
+  const x = pts.map(p => p[0]), y = pts.map(p => p[1]);
+  return finish({ id: 0, src, k, s, info: '', x, y, lon: x.map(v => v * 360 - 180), lat: y.map(yToLat) });
+}
+// 0〜1 座標で 1m がどれくらいか（その緯度で）
+const normPerM = lat => 1 / (40075016.686 * Math.cos(lat * Math.PI / 180));
+// strict のときは、端どうしがつながっている所（道どうしの交差点）は数えない。
+// 道と水路は、地理院地図では交わる所で同じ点を共有していることが多いので、端も数える
+function segCross(ax, ay, bx, by, cx, cy, dx, dy, strict) {
+  const r = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+  if (!r) return null;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / r;
+  const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / r;
+  const e = strict ? 0.001 : -1e-9;
+  if (t <= e || t >= 1 - e || u <= e || u >= 1 - e) return null;
+  return [ax + t * (bx - ax), ay + t * (by - ay)];
+}
+function bboxOf(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return [x0, y0, x1, y1];
+}
+// A の線と B の線が交わる所（タイルの中の点だけ）
+function crossings(A, B, inTile, strict) {
+  const out = [];
+  for (const a of A) for (const b of B) {
+    if (a.bb[0] > b.bb[2] || a.bb[2] < b.bb[0] || a.bb[1] > b.bb[3] || a.bb[3] < b.bb[1]) continue;
+    for (let i = 1; i < a.pts.length; i++) for (let j = 1; j < b.pts.length; j++) {
+      const p = segCross(a.pts[i - 1][0], a.pts[i - 1][1], a.pts[i][0], a.pts[i][1], b.pts[j - 1][0], b.pts[j - 1][1], b.pts[j][0], b.pts[j][1], strict);
+      if (p && inTile(p)) out.push(p);
+    }
+  }
+  return out;
+}
+// 点 p（0〜1 座標）と、しるし f の線までの距離（m）
+function distToFeature(p, f) {
+  const per = normPerM(yToLat(p[1]));
+  let d = Math.hypot(f.mx - p[0], f.my - p[1]);
+  for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(p[0], p[1], f.x[i - 1], f.y[i - 1], f.x[i], f.y[i]));
+  return d / per;
+}
+
+function gsiExtract(layers, tx, ty) {
+  const lines = (name, pred) => {
+    const L = layers[name], r = [];
+    if (!L) return r;
+    for (const f of L.features) {
+      if (!pred(f.props)) continue;
+      for (const ring of f.geom) {
+        const pts = ring.map(([x, y]) => [(tx + x / L.extent) / GN, (ty + y / L.extent) / GN]);
+        r.push({ p: f.props, pts, bb: bboxOf(pts) });
+      }
+    }
+    return r;
+  };
+  const x0 = tx / GN, x1 = (tx + 1) / GN, y0 = ty / GN, y1 = (ty + 1) / GN;
+  const inTile = p => p[0] >= x0 && p[0] < x1 && p[1] >= y0 && p[1] < y1;
+  const out = [];
+  // せき・水門（線でかかれている）
+  for (const g of lines('structurel', p => p.ftCode === 5514 || p.ftCode === 5515)) {
+    const f = gsiFeature('gsi', g.p.ftCode === 5514 ? 2 : 1, g.p.ftCode === 5514 ? SUB_WEIR : SUB_GATE, g.pts);
+    if (inTile([f.mx, f.my])) out.push(f);
+  }
+  // 人工水路（地下）＝暗渠
+  for (const g of lines('river', p => p.ftCode === 5322)) {
+    const f = gsiFeature('gsi', 0, SUB_UNDER, g.pts);
+    if (inTile([f.mx, f.my])) out.push(f);
+  }
+  // 道のトンネル：つながっているものを合わせて ROAD_MAX m まで（山のトンネルを外す）
+  const tun = lines('road', p => ROAD_TUNNEL.has(p.ftCode));
+  const parent = tun.map((_, i) => i);
+  const root = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const key = q => Math.round(q[0] * 1e9) + ',' + Math.round(q[1] * 1e9);
+  const at = new Map();
+  tun.forEach((g, i) => { for (const q of [g.pts[0], g.pts[g.pts.length - 1]]) { const k2 = key(q); if (at.has(k2)) parent[root(i)] = root(at.get(k2)); else at.set(k2, i); } });
+  const feats = tun.map(g => gsiFeature('gsi', 3, g.p.ftCode >= 2724 ? SUB_FOOT : SUB_ROAD, g.pts));
+  const total = new Map();
+  feats.forEach((f, i) => total.set(root(i), (total.get(root(i)) || 0) + f.len));
+  feats.forEach((f, i) => { if (total.get(root(i)) <= ROAD_MAX && inTile([f.mx, f.my])) out.push(f); });
+  // カルバートの候補：交わるのに橋の印がない所
+  const roads = lines('road', p => ROAD_NORMAL.has(p.ftCode));
+  const water = lines('river', p => WATER_LINE.has(p.ftCode));
+  const rails = lines('railway', p => p.railState === 0);
+  const motor = roads.filter(g => g.p.motorway === 1), local = roads.filter(g => g.p.motorway !== 1);
+  const cand = [];
+  for (const p of crossings(roads, water, inTile)) cand.push([p, SUB_X_ROAD]);
+  for (const p of crossings(rails, water, inTile)) cand.push([p, SUB_X_RAIL]);
+  // 地理院地図では、細い水路の線は道の手前（1〜8m）で途切れている（道の下の部分はかかない）。
+  // 道・鉄道の両側で水路の端が向かい合っていれば、その下をくぐっている（カルバート）。橋の印がある所は外す
+  const bridges = lines('road', p => p.ftCode % 10 === 3 && p.ftCode >= 2701 && p.ftCode <= 2733)
+    .concat(lines('railway', p => p.railState === 1));
+  const ends = [];
+  water.forEach((g, i) => { ends.push({ p: g.pts[0], i }); ends.push({ p: g.pts[g.pts.length - 1], i }); });
+  const per = normPerM(yToLat((y0 + y1) / 2)), far = 30 * per, close = 1.5 * per;
+  for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) {
+    const A = ends[a], B = ends[b];
+    if (A.i === B.i) continue;
+    const dd = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1]);
+    if (dd > far || dd < close) continue;
+    const gap = [{ pts: [A.p, B.p], bb: bboxOf([A.p, B.p]) }];
+    if (crossings(gap, bridges, () => true).length) continue;
+    const r = crossings(gap, roads, inTile);
+    if (r.length) { cand.push([r[0], SUB_X_ROAD]); continue; }
+    const q = crossings(gap, rails, inTile);
+    if (q.length) cand.push([q[0], SUB_X_RAIL]);
+  }
+  for (const p of crossings(local, motor, inTile, true)) cand.push([p, SUB_X_MOTOR]);
+  for (const [p, s] of cand) {
+    // 上下線が分かれた道などで、すぐ近くに 2 つできたものは 1 つに
+    if (out.some(f => f.k === 4 && Math.hypot(f.mx - p[0], f.my - p[1]) / normPerM(f.mlat) < 12)) continue;
+    out.push(gsiFeature('est', 4, s, [p]));
+  }
+  return out;
+}
+// OpenStreetMap にもあるもの（同じ構造物）は出さない
+function dropDuplicates(list, osmFeats) {
+  const near = (p, kinds, m) => osmFeats.some(o => kinds.includes(o.k) && distToFeature(p, o) < m);
+  const keep = [];
+  for (const f of list) {
+    const p = [f.mx, f.my];
+    if (f.k === 0 && near(p, [0], 15)) continue;
+    if ((f.k === 1 || f.k === 2) && near(p, [1, 2], 30)) continue;
+    if (f.k === 3 && near(p, [3], 15)) continue;
+    if (f.k === 4 && (near(p, [0, 3], 15) || near(p, [1, 2], 15) ||
+                      keep.some(g => g.k !== 4 && distToFeature(p, g) < 15))) continue;
+    keep.push(f);
+  }
+  return keep;
+}
+
+function gsiKeysIn(x0, y0, x1, y1) {
+  const a = Math.max(0, Math.floor(x0 * GN)), b = Math.min(GN - 1, Math.floor(x1 * GN));
+  const c = Math.max(0, Math.floor(y0 * GN)), d = Math.min(GN - 1, Math.floor(y1 * GN));
+  const r = [];
+  if ((b - a + 1) * (d - c + 1) > 300) return r; // 広すぎるときは読まない
+  for (let x = a; x <= b; x++) for (let y = c; y <= d; y++) r.push(x + '/' + y);
+  return r;
+}
+function getGsi(k) {
+  if (gsiTiles.has(k)) {
+    const v = gsiTiles.get(k);
+    gsiTiles.delete(k); gsiTiles.set(k, v);
+    return Promise.resolve(v);
+  }
+  const p = (async () => {
+    setLoading(1);
+    try {
+      const [tx, ty] = k.split('/').map(Number);
+      const res = await fetch(`${GSI_URL}${GZ}/${tx}/${ty}.pbf`);
+      let list = res.ok ? gsiExtract(decodeMvt(new Uint8Array(await res.arrayBuffer())), tx, ty) : [];
+      // 同じ所の OpenStreetMap のしるしとくらべる
+      const m = 60 / GN / 2400;
+      const bx0 = tx / GN - m, bx1 = (tx + 1) / GN + m, by0 = ty / GN - m, by1 = (ty + 1) / GN + m;
+      const osm = [];
+      for (const l of await Promise.all(codesIn(bx0, by0, bx1, by1).map(getTile)))
+        for (const o of l) if (o.x0 <= bx1 && o.x1 >= bx0 && o.y0 <= by1 && o.y1 >= by0) osm.push(o);
+      list = dropDuplicates(list, osm);
+      list.sort((a, b) => RANK[a.k] - RANK[b.k]);
+      gsiTiles.delete(k); gsiTiles.set(k, list);
+      for (const [kk, v] of gsiTiles) { if (gsiTiles.size <= GSI_KEEP) break; if (Array.isArray(v)) gsiTiles.delete(kk); }
+      return list;
+    } catch (e) {
+      gsiTiles.delete(k);
+      return [];
+    } finally { setLoading(-1); }
+  })();
+  gsiTiles.set(k, p);
+  return p;
+}
+// 0〜1 座標の範囲の、読み終わったしるしの配列（OpenStreetMap と地理院地図）
+function listsIn(x0, y0, x1, y1, z) {
+  const out = [];
+  let ready = true;
+  for (const code of codesIn(x0, y0, x1, y1)) { const l = tiles.get(code); if (Array.isArray(l)) out.push(l); else ready = false; }
+  if (z >= GSI_ZOOM) for (const k of gsiKeysIn(x0, y0, x1, y1)) { const l = gsiTiles.get(k); if (Array.isArray(l)) out.push(l); else ready = false; }
+  return { lists: out, ready };
+}
+
 // ---- 地図 ----
 const map = L.map('map', { minZoom: 5, maxZoom: 18 }).setView([36.2, 138.0], 5);
 const GSI = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
@@ -312,6 +586,11 @@ function drawFeature(ctx, f, ox, oy, W, z) {
     path(); ctx.lineWidth = w + 3; ctx.strokeStyle = '#fff'; ctx.stroke();
     path(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
   }
+  if (f.k === 4) { // 候補：白い丸に色のふち
+    ctx.beginPath(); ctx.arc(mx, my, dotR(z) - 0.5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke();
+    return;
+  }
   // 短くて線が見えないときも、真ん中にしるし
   if (f.k === 1) {
     ctx.beginPath(); ctx.arc(mx, my, dotR(z), 0, 2 * Math.PI);
@@ -334,7 +613,9 @@ const KzLayer = L.GridLayer.extend({
     const ox = coords.x * size.x, oy = coords.y * size.y;
     const m = 12 / W; // しるしがはみ出す分
     const x0 = ox / W - m, x1 = (ox + size.x) / W + m, y0 = oy / W - m, y1 = (oy + size.y) / W + m;
-    Promise.all(codesIn(x0, y0, x1, y1).map(getTile)).then(lists => {
+    const jobs = codesIn(x0, y0, x1, y1).map(getTile);
+    if (z >= GSI_ZOOM) jobs.push(...gsiKeysIn(x0, y0, x1, y1).map(getGsi));
+    Promise.all(jobs).then(lists => {
       const ctx = tile.getContext('2d');
       ctx.scale(ratio, ratio);
       const hits = [];
@@ -348,7 +629,7 @@ const KzLayer = L.GridLayer.extend({
   },
 });
 const layer = new KzLayer({ minZoom: MIN_ZOOM, maxZoom: 18, zIndex: 5,
-  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' }).addTo(map);
+  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>・<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>を加工' }).addTo(map);
 
 // ---- この地図の中の数 ----
 let countTimer = 0;
@@ -363,15 +644,12 @@ function updateCount() {
   }
   const b = map.getBounds();
   const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
-  const n = [0, 0, 0, 0];
-  let ready = true;
-  for (const code of codesIn(x0, y0, x1, y1)) {
-    const list = tiles.get(code);
-    if (!Array.isArray(list)) { ready = false; continue; }
-    for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) n[f.k]++;
-  }
-  KINDS.forEach((k, i) => { $('cnt' + i).textContent = `${n[i].toLocaleString()} か所`; });
-  $('countNote').textContent = ready ? '' : '読み込み中…';
+  const n = KINDS.map(() => 0), z = map.getZoom();
+  const { lists, ready } = listsIn(x0, y0, x1, y1, z);
+  for (const list of lists) for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) n[f.k]++;
+  KINDS.forEach((k, i) => { $('cnt' + i).textContent = i === 4 && z < GSI_ZOOM ? '―' : `${n[i].toLocaleString()} か所`; });
+  $('countNote').textContent = !ready ? '読み込み中…'
+    : z < GSI_ZOOM ? '地理院地図からのしるしと「候補」は、もう少し拡大すると出ます。' : '地理院地図からのしるしと「候補」も入っています。';
 }
 map.on('moveend zoomend', updateCount);
 $('zoomMsg').addEventListener('click', () => map.setZoom(Math.max(MIN_ZOOM + 1, 12)));
@@ -400,13 +678,12 @@ function nearest(latlng) {
   const cx = toX(latlng.lng) * W, cy = toY(latlng.lat) * W;
   const r = 10 / W, qx = cx / W, qy = cy / W;
   let best = null, bestD = 10;
-  for (const code of codesIn(qx - r, qy - r, qx + r, qy + r)) {
-    const list = tiles.get(code);
-    if (!Array.isArray(list)) continue;
+  for (const list of listsIn(qx - r, qy - r, qx + r, qy + r, map.getZoom()).lists) {
     for (const f of list) {
       if (f.x0 > qx + r || f.x1 < qx - r || f.y0 > qy + r || f.y1 < qy - r) continue;
       // 点のしるし（樋門・堰・カルバートの真ん中）は少し広めにとる
       let d = Math.hypot(f.mx * W - cx, f.my * W - cy) - (f.k === 0 || f.k === 3 ? 2 : 4);
+      if (f.k === 4) d += 3; // 候補は、ほかのしるしと重なったら後回し
       for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(cx, cy, f.x[i - 1] * W, f.y[i - 1] * W, f.x[i] * W, f.y[i] * W));
       if (d < bestD || (best && d === bestD && RANK[f.k] > RANK[best.k])) { best = f; bestD = d; }
     }
@@ -424,7 +701,7 @@ function showFeature(f) {
   const [name, date, shape, road] = (f.info || '|||').split('|');
   const [subLabel, subValue] = SUBS[f.s] || ['種類', ''];
   const rows = [];
-  rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
+  if (f.src === 'osm' || name) rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
   rows.push([subLabel, subValue]);
   if (road) rows.push(['道の名前', road]);
   if (shape) rows.push(['形', shape]);
@@ -432,13 +709,31 @@ function showFeature(f) {
   if (date) rows.push(['できた年月', date.replace(/^(\d{4})-0?(\d+)(?:-0?(\d+))?$/, (s, y, m, d) => `${y}年${m}月` + (d ? `${d}日` : ''))]);
   const lat = f.mlat.toFixed(6), lon = f.mlon.toFixed(6);
   rows.push(['緯度・経度', `${lat}, ${lon}`]);
-  const osm = `https://www.openstreetmap.org/${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`;
+  rows.push(['出どころ', SRC[f.src] || '']);
+  const osm = f.src === 'osm'
+    ? `<a href="https://www.openstreetmap.org/${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}" target="_blank" rel="noopener">OpenStreetMap で見る</a>` : '';
   $('info').innerHTML =
     `<p class="kind">${markSvg(f.k)}${esc(KINDS[f.k].name)}</p>` +
+    (f.k === 4 ? '<p class="note">地図の線が交わっているだけの推定です。小さい橋のこともあります。下の航空写真で確かめてください。</p>' : '') +
     `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` +
+    photoHtml(f.mlat, f.mlon) +
     `<p class="links"><a href="https://maps.gsi.go.jp/#18/${lat}/${lon}/" target="_blank" rel="noopener">地理院地図で見る</a>` +
-    `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google マップで見る</a>` +
-    `<a href="${osm}" target="_blank" rel="noopener">OpenStreetMap で見る</a></p>`;
+    `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google マップで見る</a>${osm}</p>`;
+  const ph = $('info').querySelector('.photo');
+  if (ph) ph.addEventListener('click', () => {
+    $('base').value = 'photo'; $('base').dispatchEvent(new Event('change'));
+    map.setView([f.mlat, f.mlon], 18);
+  });
+}
+// その場所の航空写真（地理院の写真、ズーム 18）を小さく出す。押すと地図も航空写真にして寄る
+function photoHtml(lat, lon) {
+  const Z = 18, W = 256 * Math.pow(2, Z), px = toX(lon) * W, py = toY(lat) * W;
+  const imgs = [];
+  for (let tx = Math.floor((px - 220) / 256); tx <= Math.floor((px + 220) / 256); tx++)
+    for (let ty = Math.floor((py - 110) / 256); ty <= Math.floor((py + 110) / 256); ty++)
+      imgs.push(`<img alt="" src="https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${Z}/${tx}/${ty}.jpg" ` +
+        `style="left:calc(50% + ${Math.round(tx * 256 - px)}px);top:calc(50% + ${Math.round(ty * 256 - py)}px)" onerror="this.remove()">`);
+  return `<div class="photo" title="押すと地図を航空写真にして、ここに寄ります">${imgs.join('')}<span class="cross"></span><span class="cap">航空写真（地理院）</span></div>`;
 }
 map.on('click', e => {
   const f = nearest(e.latlng);
@@ -462,7 +757,7 @@ map.on('mousemove', e => {
 // ---- SIS で使うシェープファイル（この地図の範囲）----
 // 日本語は Shift_JIS で書く（SIS など日本の GIS がそのまま読めるように）。
 // 表は build.py が、データと画面に出てくる字だけを入れる（ここでは空。表にない字は「?」）
-const SJIS_C = "―…→−①③　、。々〆「」〜ぁあいうえおかがきぎくぐけげこごさざしじすずせぜそぞただちっつづてでとどなにぬねのはばひびふぶへべほぼぽまみむめもゃやゅゆょよらりるれろわをんァアィイウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロワヲンヶ・ー一丁七万丈三上下不与丑世丘丙両並中串丸丹主丼久之乎乗乙九乞乱乳乾亀了予事二五井亘交亥享京人仁今介仏仕付仙代以仮仰仲任伊伍伎伏休会伝伯伴似佃但位低住佐体何余佛作佳併使例侍供依侵保信俣修俵倉個倍倒候借値倭停健側傍備傷像僧儀億兀元兄先光免兎児兜入全八公六共兵其具典兼内円再写冠冥冨冬冶冷凡凪出函凾刀刃分切刈刎刑列初判別利到制刺則削前剛剣副割創力功加助勅勇勒動勘務勝勢勿匂包化北匠匹区医十千升午半協南博卯印卸厚原厳去参又及友双反取受口古只叫可台史右叶号司合吉同名后吐向君吸吹吾呂呉呑周味呼命咋和咲品員哲唄唐唱商問啓善喜喰営嗣嘉噌器噴四回団囲図固国圃國圏園土圧在地坂坊坑坪垂垈型垣垪垰垳埋城域埣埴基埼堀堂堅堤堰報場堵堺塔塘塙塚塞塩境墓増墜墨壁士壬壮売壷壺変夏夕外夙多夜大天太夫央夷奈契奔奥奧女奴好如妙妹妻姉姥姨姪姫姿威婆婦嫁嬉嬬子字存孝季孤学孫孵宅宇守安完宍宏宕宗官定宛宜宝実客宣室宮宰害家容宿寄寅密富寒寛寝寧寺対寿専将將尊尋導小少尚尭就尺尻尼尾局居屈屋屏屑展属屯山岐岡岩岬岱岳岸岻峠峡峨峪峯峰島崎崩嵐嵩嵯嶋嶮嶺嶽巌川州巣工左巨差己巳巴巻巽巾市布帆帖帝師帯帰帳帷常帽幅幌幕幡干平年幸幹幾庁広庄庇床底店庚府度座庫庭庵庶廃廉廊廠延建廻廿弁式弓引弘弟弥弦張強当形彦彩影役彼往待後従得御復循微徳心忌忍志忘応忠念怒怖思急性恋恐恒恩恵悟悠悪悲情惣想意愛慈慕慶憩懸戊戎成我戒戦戸戻房所扇手才打払扱扶承抗折抜択押拂拓招拝拡拳拾持指按挌振挽挾捨排掖掘掛採接揃描提揚搗携摂摩摺撥撫播操擽攝支改放政敏教散敦敬数整敷文斉斎斐斑斗料断新方於施旅旗日旦旧早旭昆昇昌明易星春昭是昼時晒晩普景晴晶智暗暮曇曙曜曲曳更書曹曽曾替最月有服望朝期木未末本札朱朴朽杉李材村杓杖杙杜束条杢杣来杭東杵杷松板枇枕林枚枝枠枦枯架柄柆柏染柘柚柞柱柳柴柵柾柿栃栄栖栗校栢栩株根桁桂桃案桐桑桔桜桝桧桶梁梅梓梗條梨梯梵梶棋棒棚棟森椀椈椋椌植椎椚椛検椿楊楠楢楪業楮楯極楽概榊榎榑榛榧槇構槌槍槐槙槻槽樅樋標模権横樫樺樽橋橘機橿檗檜櫃櫓櫛櫨欠次歌止正武歩歳歴残殖段殻殿母毎毒比毘毛氏民気水氷永汁求汐汚江池汲決汽汾沈沓沖沙没沢河油治沼沿泉泊法波泥泰洋洗洛洞津洪洲活派流浄浅浜浦浪浮浴海消涸淀淡深淵混添清渇済渉渋渓渕渚渠渡渦温測港游湊湖湘湛湧湯湾湿満源溜溝溢溪滋滑滓滝漁漆漑漢潟潤潭潮潴澄澗澤澱濁濃濠濤濯瀑瀧瀬灌灘火灯灰灸炎炭点為烈烏烙焙無然焼煤照熊熱燕爪父片版牛牟牡牧物犀犬状狐狗狙狛狢狩狭狸狼猪猫猿獄獅獺玄率玉王玖珂珠班現琅理琴琵琶瑛瑞瑠環瓏瓜瓶甘甚生産用甫田由甲申男町画界畑畔留畚畜畝畠略畦番畳疋疎疏療発登白百的皆皇皿盆益盗盛盤目直相盾省県眞真眼着睦瞥矢知矧短石砂砕砥砲破砺硬硯碁碇碓碕碧確磐磨磯示礼社祁祇祐祓祖祗祝神祢祥祭禄禅禊福禰禽禿秀秋科秘秡秦秩称移程稔稗稚稜種稲稻穂積穴穹空突窓窖窟窪窯立竜章童竪端競竹竺竿笄笈笊笛笠第笹筈等筋筑筒答策筵箆箇箒箕管箭箱箸節範築篠篭簗簸簾籔籠米籾粉粕粟精糀糠糸系紀約紅紋納紗紘紙級紛索紫細紺組絆経結絡給統絵絶絹継続綱網綾綿総緑緒線締緩緯練縁縄縦縫縮績繁繋織繰纒置羅羊美羡群義羽翁老者耕耳耶聖聞肋肘股肢肥肩肱背胎胡胴胸能脇脊脛腐腕腰腹膳臣臥臨自至臼與興舌舎舘舞舟航舫般船艘良色芋芝芥芦芭花芳芸芹芽苅苔苗苣若苦苧英茂茄茅茎茗茨茶茸草荏荒荘荷荻莇莫莱菅菊菖菜菩華菰菱菲萄萌萢萩萬萱萵落葉葎葛葡葭蒔蒲蓋蓑蓬蓮蓼蔦蔭蔵蕃蕉蕨蕪薄薊薗薙薜薩薬薮藁藍藤藪藺藻蘂蘇蘭蘿虎虫虹虻蚊蛇蛍蛭蛯蛸蜂蜆蝉蝮融螺蟇蟠蟹血衆行街衛衣表袈袋袖袰裏補裟裡裳製裾複襟西要覇見規覚親観角計託訪設許詫詰誉語誤読調請諏論諭諸講謝譲護讃谷谿豆豊象貝貞負財貢貫責貯貰貴買費賀資賊賜賢赤走起越足跡跨路踊踏蹴躅躑身車軍軒転軸軽輝輪轟辛辰農辺辻込迎近返迦迫追送逃逆透逓途這通速造逢連逧進遅遊運過道達違遠選遺還邇邑那郎郡部郷都酌配酒酔酪酸醒釈里重野量金釘釜針釣釧鈍鈎鈑鈩鈴鉄鉛鉢鉦鉱鉾銀銅銚銭鋤鋸鋼錆錦錬録鍋鍔鍛鍬鍼鎌鎖鎗鎚鎮鏑鏡鐘鐙鐵長門閉開閏閑間閖閘関阜阪防阿陀附降院陣除陰陵陶陸陽隅隆隈隊隋階随際障隠隣隧隼雀雁雄集雑雛難雨雪雲零雷電霜霞霧露青静面鞆鞍鞘鞠韮音頃順須預頓領頭頸頼額願類顧風颪飛食飯飲飴飼飾餅養館饒首香馬馳馴駄駅駒駿騎騨骨高髭鬢鬼魚鮎鮑鮫鮭鮮鯉鯖鯨鯰鰐鰺鰻鱒鳥鳧鳩鳳鳴鳶鴇鴉鴛鴨鴫鴻鵜鵠鵡鶏鶯鶴鷲鷹鷺鹿麓麦麹麻黄黍黒鼓鼠鼬鼻齟齬龍（）－０１２３４５６７８９：？ＡＢＣＩ［］ｐ～ｰ", SJIS_H = '815c816381a8817c8740874281408141814281588159817581768160829f82a082a282a482a682a882a982aa82ab82ac82ad82ae82af82b082b182b282b382b482b582b682b782b882b982ba82bb82bc82bd82be82bf82c182c282c382c482c582c682c782c882c982ca82cb82cc82cd82ce82d082d182d382d482d682d782d982da82db82dc82dd82de82df82e082e182e282e382e482e582e682e782e882e982ea82eb82ed82f082f1834083418342834383458346834783488349834a834b834c834d834e834f8350835183528353835483558356835783588359835a835b835c835d835e835f836083628363836483658366836783688369836a836b836c836d836e836f8370837183728373837483758376837783788379837a837b837c837d837e8380838183828383838483858386838783888389838a838b838c838d838f8392839383968145815b88ea929a8eb5969c8fe48e4f8fe389ba9573975e894e90a28b7595b897bc95c092868bf88adb924f8ee598a58b7694568cc18fe689b38be38cee979093fb8aa38b5497b9975c8e9693f18cdc88e4986a8cf088e58b9d8b9e906c906d8da189ee95a78e64957490e591e388c889bc8bc29287944388c98cde8aea959a8b7889ef9360948c94ba8e9792cf924188ca92e18f5a8db291cc89bd975d98c58dec89c095b98e6797e18e988b9f88cb904e95db904d96938f43955591718cc2947b937c8cf38ed8926c986092e28c9291a4965494f58f9d919c916d8b5689ad99598cb38c5a90e68cf596c693658e998a9593fc915394aa8cf6985a8ba495ba91b48bef93548c9393e0897e8dc48eca8aa596bb9579937e96e897e2967d93e28f6f949f99829381906e95aa90d88aa099868c5997f18f8994bb95ca9798939e90a78e6891a58ded914f8d848c95959b8a84916e97cd8cf789c18f9592ba9745e8d393ae8aa896b18f9f90a896dc93f595ef89bb966b8fa095438be688e38f5c90e78fa18cdf94bc8ba693ec948e894b88f389b58cfa8cb48cb58b8e8e5196948b799746916f94bd8ee68ef38cfb8cc391fc8ba989c291e48e6a89458a908d868e698d878b6793af96bc8d4093668cfc8c4e8b7a90818ce198438ce093db8efc96a18cc496bd8dee98618de7956988f5934e895393828fa58fa496e28c5b91508aec8bf289638e6b89c391588aed95ac8e6c89f1926388cd907d8cc58d9195de9aa08c978980937988b38ddd926e8de296568d4292d890829ab08c5e8a5f9ab89ab99ab696848fe988e69ac18ffb8aee8de9967893b08c9892e7898195f18fea93678de49383938494b792cb8dc789968bab95e6919d92c4966e95c78e6d90709173948492d99ae295cf89c4975b8a4f8f6791bd96e991e5935691be9576899b88ce93de8c5f967a899c9afa8f97937a8d44944096ad96858dc88e6f89579b4896c395508e7088d0946b957789c58af092da8e718e9a91b68d468b478cc78a7791b79b7a91ee89468ee788c08aae8eb38d4793868f408aaf92e888b68b5895f38ec08b7190e98eba8b7b8dc98a5189c697658f688af193d096a795788aa68ab09051944a8e9b91ce8ef590ea8fab9b9291b8907193b18fac8fad8fae8bc48f418eda904b93f294f68bc78b8f8bfc89ae9ba08bfb935791ae93d48e528af289aa8ae296a691d08a788add9bac93bb8bac89e39bb995f595f493878de895f6979290938db593889bd397e49bd48ade90ec8f4291838d488db68b908db78cc896a494628aaa92468bd08e73957a94bf929f92e98e7491d18b4192a09be78fed9658959d9679968b94a68ab195bd944e8d4b8ab28af492a18d4c8faf94dd8fb092ea93588d4d957b93788dc08cc992eb88c18f8e947097f5984c8fb189848c9a89f493f995d98eae8b7c88f88d4f92ed96ed8cb792a38bad93968c6095468dca896596f094de899d91d28ce38f5d93be8ce4959c8f7a94f793bf90538af594458e759659899e9289944f937b957c8e768b7d90ab97f68bb08d5089b68c628ce5974988ab94df8fee9179917a88d388a48e9c95e78c638c658c9c95e88f5e90ac89e489fa90ed8ccb96df965b8f8a90ee8ee88dcb91c595a588b5957d8fb38d5290dc94b291f0899f9d6391f18fb594718a678c9d8f458e9d8e7788c29d67905594d29d708ecc94729d748c408a7c8dcc90da91b5956092f197679d918c6790db968090a09d9b958f946491809db49d908e7889fc95fa90ad95718bb38e5593d68c68909490ae957e95b690c48dd694e394c1936c97bf9266905695fb89978e7b97b78af893fa92558b8c918188ae8da98fb88fb996be88d590af8f748fba90a5928b8e9e8e4e94d395818c6990b08fbb927188c395e993dc8f8c976a8bc889678d588f919182915d915c91d68dc58c8e974c959e965d92a98afa96d896a29696967b8e448ee996708b809099979b8dde91ba8edb8ff19e5a936d91a98ff096db9e5b97888d59938c8b6e94668fbc94c294f8968d97d196878e7d98679e648ccd89cb95bf9e75949090f592d1974d9e6f928c96f68ec48df2968f8a6093c8896890b28c498d5a8a9c9e7a8a948daa8c858c6a938d88c48bcb8c4b8b6a8df79691954f89b197c0947e88b28d5b9e8a979c92f29e908a818afb965f9249938f9058986f9e9896b89e9d904192c59ead8a918c9f92d6976b93ed93e89ec28bc69eb88f7c8bc98a798a548de5897c9ed290599ed0eaa08d5c92c691849ec5968a92ce91859ee094f3955796cd8ca089a18a7e8a92924d8bb48b6b8b408a809f409e779f4398458bf994a58c878e9f89cc8e7e90b3959095e08dce97f08e63904292698a6b936195ea968893c594e494f996d18e8196af8b439085955889698f608b818eac89988d5d92728b828c888b449f9092be8c4289ab8db9967691f289cd96fb8ea18fc0898890f2949196409467934491d7976d90f4978c93b492c38d5e8f468a88946897ac8ff290f3956c89599851958297818a438fc19fbf97849257905b95a38dac935990b48a898dcf8fc28f618c6b9fba8f8d8b94936e895189b791aa8d609fe096a98cce8fc39258974e939298708ebc969e8cb997ad8d6188ec9fe28ea08a8a9fe691ea8b998ebd9ff28abf8a838f81e04b92aae06b909f8ac0e056936291f7945a8d8a9fb791f3e06591eb90a39ff393e589ce93948a448b84898a9259935f88d797f38947e080e08496b391528fc494818fc68c46944d898d92dc958395d094c58b8d96b489b2967195a88dd28ca28ff38ccf8be7915f8d9de0c08eeb8bb7924b98549296944c898e8d968e82e0da8cba97a68bca89a48be889cf8eec94c78cbbe0e4979d8bd594fa9469896c909097da8ac2e0fa895a95728ac3907290b68e59977095e1936397528d62905c926a92ac89e68a4594a894c897afe15c927b90a494a997aa8c6c94d48ff495449161916097c394ad936f9492955393498a468d638e4d967e8976939090b794d596da92bc918a8f828fc88ca7e1c1905e8ae19285967295cb96ee926d948a925a90ce8dbb8dd393759643946a93768d648ca58ce992f4894f8dea95c98a6d94d6968188e98ea697e78ed08c568b5f9753e2509163e24c8f6a905f94498fcb8dd5985c9154e253959f94488bd793c38f478f4889c894e9e260906092818fcc88da92f696ab9542927497c58eed88eee26a95e490cf8c8ae2758bf393cb918be27b8c418c45977197a797b38fcd93b69247925b8ba3927c8eb18ac6e2a08b88e295934a8a7d91e68df994a493998bd8927d939b939a8df4e2a595cd89d3e2b496a58ac790fb94a094a290df94cd927a8ec29855e2ca94f497fae2d6e2c495c496e095b2949488be90b8e2ef8d668e858c6e8b4996f18d6796e4945b8ed18d688e868b8995b48df58e878dd78dae9167e34a8c6f8c8b978d8b8b939d8a4790e28ca68c7091b18d6a96d488bb96c8918d97ce8f8f90fc92f78ac988dc97fb898f93ea8f6396448f6b90d194c98c7190448c4ae39592759785977294fcee748c518b60894889a598568ed28d6b8ea896eb90b995b7985d95498cd28e8894ec8ca88d6e947791d98cd393b78bb9945c986590d2e3f8958598728d9895a09156906289e797d58ea98e8a8950e46f8bbb90e38ec98ada95918f4d8d71e47594ca9144e47a97c7904688f08ec58a4888b0946d89d496468c7c8bda89e88aa191db9563e4908ee18bea9297897096ce89d68a9d8c73e4aa88ef928391f9919089608d72919189d789ace4b4949c9789909b8b658fd28dd895ec89d88cd49548e4c993b89647e4cb948be4dd8a9ee4e0978e977497a88a8b9592e4d18eaa8a978a5796aa96489840e4f892d388fc91a094d78fd4986e95939496e548899293e3e54f8e4696f296f7986d979593a1e54de5619194e54191689796e5668cd5928e93f888b889e18ed68c759567e58291fb9649e58490e4e59d975a9786e5afe5b48a498c8c8f4f8d738a58897188df955c8c5591dc91b3e5dc97a095e28dbe97a18fd690bb909e95a18bdd90bc977694658ca98b4b8a6f90658acf8a708c7691f5964b90dd8b96986c8b6c975f8cea8ceb93c792b290bf907a985f97408f948d758ed38ff78cec8e5d924ae6ae93a4964c8fdb8a4c92e595898de08d768ad190d3929996e18b4d948394ef89ea8e9191af8e928cab90d491968b4e897a91ab90d58cd79848977893a58f52e750e75590678ed48c528cac935d8eb28c798b5097d68d8c90689243945f95d392d28d9e8c7d8bdf95d489de949792c7919793a68b7493a792fc9372948792ca91ac91a288a79841e79a906992789756895e89df93b9924288e18993914988e28ad2e78e975793df98598c5395948bbd93738ede947a8ef0908c978f8e5f90c18edf97a28f6496ec97ca8be093428a98906a92de8bfa93dd8a62e7e5e86e97e99353899494ab8fde8d7a96678be293ba92b6914b8f9b8b988d7c8e4b8bd19842985e93e792d592628c4ce8498a998dbd919992c892c1934c8bbe8fe093a8e86392b796e595c28a4a895b8ad58ad4e87ce87d8ad6958c8de3966888a291c9958d8d7e894090778f9c894197cb93a997a4977a8bf797b28c4791e0e4408a4b908f8ddb8fe1894297d7e8a994b9909d8ae597598f578e47909793ef894a90e1895f97eb978b9364919a89e096b6984990c290c396cae8db88c68fe28b66944289b98da08f87907b976193da97cc93aae8f2978a8a7a8ae897de8cda9597e94394f2904894d188f988b98e948ffc96dd977b8ad9e9608ef18d81946e927993e991ca89778bee8f788b5291cb8d9c8d829545e9a48b538b9b88bce9b88e4c8df8914e8cef8e498c7ee9ce986be9cb8956969092b9e9e894b5965096c293ce93bce9eb89958a9b8eb08d83894c8d9496b78c7be9f292df986891e98deb8ead985b949e8d8d968389a98b6f8d958cdb916cea8c9540ea92ea9797b48169816a817c824f825082518252825382548255825682578258814681488260826182628268816d816e8290816000b0';
+const SJIS_C = "―…→−①③　、。々〆「」〜ぁあいうえおかがきぎくぐけげこごさざしじすずせぜそぞただちっつづてでとどなにぬねのはばひびふぶへべほぼぽまみむめもゃやゅゆょよらりるれろわをんァアィイウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロワヲンヶ・ー一丁七万丈三上下不与丑世丘丙両並中串丸丹主丼久之乎乗乙九乞乱乳乾亀了予事二五井亘交亥享京人仁今介仏仕付仙代以仮仰仲任伊伍伎伏休会伝伯伴似佃但位低住佐体何余佛作佳併使例侍供依侵保信俣修俵倉個倍倒候借値倭停健側傍備傷像僧儀億兀元兄先光免兎児兜入全八公六共兵其具典兼内円再写冠冥冨冬冶冷凡凪出函凾刀刃分切刈刎刑列初判別利到制刺則削前剛剣副割創力功加助勅勇勒動勘務勝勢勿匂包化北匠匹区医十千升午半協南博卯印卸厚原厳去参又及友双反取受口古只叫可台史右叶号司合吉同名后吐向君吸吹吾呂呉呑周味呼命咋和咲品員哲唄唐唱商問啓善喜喰営嗣嘉噌器噴四回団囲図固国圃國圏園土圧在地坂坊坑坪垂垈型垣垪垰垳埋城域埣埴基埼堀堂堅堤堰報場堵堺塔塘塙塚塞塩境墓増墜墨壁士壬壮売壷壺変夏夕外夙多夜大天太夫央夷奈契奔奥奧女奴好如妙妹妻姉姥姨姪姫姿威婆婦嫁嬉嬬子字存孝季孤学孫孵宅宇守安完宍宏宕宗官定宛宜宝実客宣室宮宰害家容宿寄寅密富寒寛寝寧寺対寿専将將尊尋導小少尚尭就尺尻尼尾局居屈屋屏屑展属層屯山岐岡岩岬岱岳岸岻峠峡峨峪峯峰島崎崩嵐嵩嵯嶋嶮嶺嶽巌川州巣工左巨差己巳巴巻巽巾市布帆帖帝師帯帰帳帷常帽幅幌幕幡干平年幸幹幾庁広庄庇床底店庚府度座庫庭庵庶廃廉廊廠延建廻廿弁式弓引弘弟弥弦張強当形彦彩影役彼往待後徒従得御復循微徳心忌忍志忘応忠念怒怖思急性恋恐恒恩恵悟悠悪悲情惣想意愛慈慕慶憩懸戊戎成我戒戦戸戻房所扇手才打払扱扶承抗折抜択押拂拓招拝拡拳拾持指按挌振挽挾捨排掖掘掛採接推揃描提揚搗携摂摩摺撥撫播操擽攝支改放政敏教散敦敬数整敷文斉斎斐斑斗料断新方於施旅旗日旦旧早旭昆昇昌明易星春昭是昼時晒晩普景晴晶智暗暮曇曙曜曲曳更書曹曽曾替最月有服望朝期木未末本札朱朴朽杉李材村杓杖杙杜束条杢杣来杭東杵杷松板枇枕林枚枝枠枦枯架柄柆柏染柘柚柞柱柳柴柵柾柿栃栄栖栗校栢栩株根桁桂桃案桐桑桔桜桝桧桶梁梅梓梗條梨梯梵梶棋棒棚棟森椀椈椋椌植椎椚椛検椿楊楠楢楪業楮楯極楽概榊榎榑榛榧槇構槌槍槐槙槻槽樅樋標模権横樫樺樽橋橘機橿檗檜櫃櫓櫛櫨欠次歌止正武歩歳歴残殖段殻殿母毎毒比毘毛氏民気水氷永汁求汐汚江池汲決汽汾沈沓沖沙没沢河油治沼沿泉泊法波泥泰洋洗洛洞津洪洲活派流浄浅浜浦浪浮浴海消涸淀淡深淵混添清渇済渉渋渓渕渚渠渡渦温測港游湊湖湘湛湧湯湾湿満源溜溝溢溪滋滑滓滝漁漆漑漢潟潤潭潮潴澄澗澤澱濁濃濠濤濯瀑瀧瀬灌灘火灯灰灸炎炭点為烈烏烙焙無然焼煤照熊熱燕爪父片版牛牟牡牧物犀犬状狐狗狙狛狢狩狭狸狼猪猫猿獄獅獺玄率玉王玖珂珠班現琅理琴琵琶瑛瑞瑠環瓏瓜瓶甘甚生産用甫田由甲申男町画界畑畔留畚畜畝畠略畦番畳疋疎疏療発登白百的皆皇皿盆益盗盛盤目直相盾省県眞真眼着睦瞥矢知矧短石砂砕砥砲破砺硬硯碁碇碓碕碧確磐磨磯示礼社祁祇祐祓祖祗祝神祢祥祭禄禅禊福禰禽禿秀秋科秘秡秦秩称移程稔稗稚稜種稲稻穂積穴穹空突窓窖窟窪窯立竜章童竪端競竹竺竿笄笈笊笛笠第笹筈等筋筑筒答策筵箆箇箒箕算管箭箱箸節範築篠篭簗簸簾籔籠米籾粉粕粟精糀糠糸系紀約紅紋納紗紘紙級紛索紫細紺終組絆経結絡給統絵絶絹継続綱網綾綿総緑緒線締緩緯練縁縄縦縫縮績繁繋織繰纒置羅羊美羡群義羽翁老者耕耳耶聖聞肋肘股肢肥肩肱背胎胡胴胸能脇脊脛腐腕腰腹膳臣臥臨自至臼與興舌舎舘舞舟航舫般船艘良色芋芝芥芦芭花芳芸芹芽苅苔苗苣若苦苧英茂茄茅茎茗茨茶茸草荏荒荘荷荻莇莫莱菅菊菖菜菩華菰菱菲萄萌萢萩萬萱萵落葉葎葛葡葭蒔蒲蓋蓑蓬蓮蓼蔦蔭蔵蕃蕉蕨蕪薄薊薗薙薜薩薬薮藁藍藤藪藺藻蘂蘇蘭蘿虎虫虹虻蚊蛇蛍蛭蛯蛸蜂蜆蝉蝮融螺蟇蟠蟹血衆行街衛衣表袈袋袖袰裏補裟裡裳製裾複襟西要覇見規覚覧親観角計託訪設許詫詰誉語誤読調請諏論諭諸講謝譲護讃谷谿豆豊象貝貞負財貢貫責貯貰貴買費賀資賊賜賢赤走起越足距跡跨路踊踏蹴躅躑身車軍軒転軸軽輝輪轟辛辰農辺辻込迎近返迦迫追送逃逆透逓途這通速造逢連逧進遅遊運過道達違遠選遺還邇邑那郎郡部郷都酌配酒酔酪酸醒釈里重野量金釘釜針釣釧鈍鈎鈑鈩鈴鉄鉛鉢鉦鉱鉾銀銅銚銭鋤鋸鋼錆錦錬録鍋鍔鍛鍬鍼鎌鎖鎗鎚鎮鏑鏡鐘鐙鐵長門閉開閏閑間閖閘関阜阪防阿陀附降院陣除陰陵陶陸陽隅隆隈隊隋階随際障隠隣隧隼雀雁雄集雑雛離難雨雪雲零雷電霜霞霧露青静面鞆鞍鞘鞠韮音頃順須預頓領頭頸頼額願類顧風颪飛食飯飲飴飼飾餅養館饒首香馬馳馴駄駅駒駿騎騨骨高髭鬢鬼魚鮎鮑鮫鮭鮮鯉鯖鯨鯰鰐鰺鰻鱒鳥鳧鳩鳳鳴鳶鴇鴉鴛鴨鴫鴻鵜鵠鵡鶏鶯鶴鷲鷹鷺鹿麓麦麹麻黄黍黒鼓鼠鼬鼻齟齬龍（）－／０１２３４５６７８９：＝？ＡＢＣＩ［］ｐ～ｰ", SJIS_H = '815c816381a8817c8740874281408141814281588159817581768160829f82a082a282a482a682a882a982aa82ab82ac82ad82ae82af82b082b182b282b382b482b582b682b782b882b982ba82bb82bc82bd82be82bf82c182c282c382c482c582c682c782c882c982ca82cb82cc82cd82ce82d082d182d382d482d682d782d982da82db82dc82dd82de82df82e082e182e282e382e482e582e682e782e882e982ea82eb82ed82f082f1834083418342834383458346834783488349834a834b834c834d834e834f8350835183528353835483558356835783588359835a835b835c835d835e835f836083628363836483658366836783688369836a836b836c836d836e836f8370837183728373837483758376837783788379837a837b837c837d837e8380838183828383838483858386838783888389838a838b838c838d838f8392839383968145815b88ea929a8eb5969c8fe48e4f8fe389ba9573975e894e90a28b7595b897bc95c092868bf88adb924f8ee598a58b7694568cc18fe689b38be38cee979093fb8aa38b5497b9975c8e9693f18cdc88e4986a8cf088e58b9d8b9e906c906d8da189ee95a78e64957490e591e388c889bc8bc29287944388c98cde8aea959a8b7889ef9360948c94ba8e9792cf924188ca92e18f5a8db291cc89bd975d98c58dec89c095b98e6797e18e988b9f88cb904e95db904d96938f43955591718cc2947b937c8cf38ed8926c986092e28c9291a4965494f58f9d919c916d8b5689ad99598cb38c5a90e68cf596c693658e998a9593fc915394aa8cf6985a8ba495ba91b48bef93548c9393e0897e8dc48eca8aa596bb9579937e96e897e2967d93e28f6f949f99829381906e95aa90d88aa099868c5997f18f8994bb95ca9798939e90a78e6891a58ded914f8d848c95959b8a84916e97cd8cf789c18f9592ba9745e8d393ae8aa896b18f9f90a896dc93f595ef89bb966b8fa095438be688e38f5c90e78fa18cdf94bc8ba693ec948e894b88f389b58cfa8cb48cb58b8e8e5196948b799746916f94bd8ee68ef38cfb8cc391fc8ba989c291e48e6a89458a908d868e698d878b6793af96bc8d4093668cfc8c4e8b7a90818ce198438ce093db8efc96a18cc496bd8dee98618de7956988f5934e895393828fa58fa496e28c5b91508aec8bf289638e6b89c391588aed95ac8e6c89f1926388cd907d8cc58d9195de9aa08c978980937988b38ddd926e8de296568d4292d890829ab08c5e8a5f9ab89ab99ab696848fe988e69ac18ffb8aee8de9967893b08c9892e7898195f18fea93678de49383938494b792cb8dc789968bab95e6919d92c4966e95c78e6d90709173948492d99ae295cf89c4975b8a4f8f6791bd96e991e5935691be9576899b88ce93de8c5f967a899c9afa8f97937a8d44944096ad96858dc88e6f89579b4896c395508e7088d0946b957789c58af092da8e718e9a91b68d468b478cc78a7791b79b7a91ee89468ee788c08aae8eb38d4793868f408aaf92e888b68b5895f38ec08b7190e98eba8b7b8dc98a5189c697658f688af193d096a795788aa68ab09051944a8e9b91ce8ef590ea8fab9b9291b8907193b18fac8fad8fae8bc48f418eda904b93f294f68bc78b8f8bfc89ae9ba08bfb935791ae917793d48e528af289aa8ae296a691d08a788add9bac93bb8bac89e39bb995f595f493878de895f6979290938db593889bd397e49bd48ade90ec8f4291838d488db68b908db78cc896a494628aaa92468bd08e73957a94bf929f92e98e7491d18b4192a09be78fed9658959d9679968b94a68ab195bd944e8d4b8ab28af492a18d4c8faf94dd8fb092ea93588d4d957b93788dc08cc992eb88c18f8e947097f5984c8fb189848c9a89f493f995d98eae8b7c88f88d4f92ed96ed8cb792a38bad93968c6095468dca896596f094de899d91d28ce3936b8f5d93be8ce4959c8f7a94f793bf90538af594458e759659899e9289944f937b957c8e768b7d90ab97f68bb08d5089b68c628ce5974988ab94df8fee9179917a88d388a48e9c95e78c638c658c9c95e88f5e90ac89e489fa90ed8ccb96df965b8f8a90ee8ee88dcb91c595a588b5957d8fb38d5290dc94b291f0899f9d6391f18fb594718a678c9d8f458e9d8e7788c29d67905594d29d708ecc94729d748c408a7c8dcc90da908491b5956092f197679d918c6790db968090a09d9b958f946491809db49d908e7889fc95fa90ad95718bb38e5593d68c68909490ae957e95b690c48dd694e394c1936c97bf9266905695fb89978e7b97b78af893fa92558b8c918188ae8da98fb88fb996be88d590af8f748fba90a5928b8e9e8e4e94d395818c6990b08fbb927188c395e993dc8f8c976a8bc889678d588f919182915d915c91d68dc58c8e974c959e965d92a98afa96d896a29696967b8e448ee996708b809099979b8dde91ba8edb8ff19e5a936d91a98ff096db9e5b97888d59938c8b6e94668fbc94c294f8968d97d196878e7d98679e648ccd89cb95bf9e75949090f592d1974d9e6f928c96f68ec48df2968f8a6093c8896890b28c498d5a8a9c9e7a8a948daa8c858c6a938d88c48bcb8c4b8b6a8df79691954f89b197c0947e88b28d5b9e8a979c92f29e908a818afb965f9249938f9058986f9e9896b89e9d904192c59ead8a918c9f92d6976b93ed93e89ec28bc69eb88f7c8bc98a798a548de5897c9ed290599ed0eaa08d5c92c691849ec5968a92ce91859ee094f3955796cd8ca089a18a7e8a92924d8bb48b6b8b408a809f409e779f4398458bf994a58c878e9f89cc8e7e90b3959095e08dce97f08e63904292698a6b936195ea968893c594e494f996d18e8196af8b439085955889698f608b818eac89988d5d92728b828c888b449f9092be8c4289ab8db9967691f289cd96fb8ea18fc0898890f2949196409467934491d7976d90f4978c93b492c38d5e8f468a88946897ac8ff290f3956c89599851958297818a438fc19fbf97849257905b95a38dac935990b48a898dcf8fc28f618c6b9fba8f8d8b94936e895189b791aa8d609fe096a98cce8fc39258974e939298708ebc969e8cb997ad8d6188ec9fe28ea08a8a9fe691ea8b998ebd9ff28abf8a838f81e04b92aae06b909f8ac0e056936291f7945a8d8a9fb791f3e06591eb90a39ff393e589ce93948a448b84898a9259935f88d797f38947e080e08496b391528fc494818fc68c46944d898d92dc958395d094c58b8d96b489b2967195a88dd28ca28ff38ccf8be7915f8d9de0c08eeb8bb7924b98549296944c898e8d968e82e0da8cba97a68bca89a48be889cf8eec94c78cbbe0e4979d8bd594fa9469896c909097da8ac2e0fa895a95728ac3907290b68e59977095e1936397528d62905c926a92ac89e68a4594a894c897afe15c927b90a494a997aa8c6c94d48ff495449161916097c394ad936f9492955393498a468d638e4d967e8976939090b794d596da92bc918a8f828fc88ca7e1c1905e8ae19285967295cb96ee926d948a925a90ce8dbb8dd393759643946a93768d648ca58ce992f4894f8dea95c98a6d94d6968188e98ea697e78ed08c568b5f9753e2509163e24c8f6a905f94498fcb8dd5985c9154e253959f94488bd793c38f478f4889c894e9e260906092818fcc88da92f696ab9542927497c58eed88eee26a95e490cf8c8ae2758bf393cb918be27b8c418c45977197a797b38fcd93b69247925b8ba3927c8eb18ac6e2a08b88e295934a8a7d91e68df994a493998bd8927d939b939a8df4e2a595cd89d3e2b496a58e5a8ac790fb94a094a290df94cd927a8ec29855e2ca94f497fae2d6e2c495c496e095b2949488be90b8e2ef8d668e858c6e8b4996f18d6796e4945b8ed18d688e868b8995b48df58e878dd78dae8f499167e34a8c6f8c8b978d8b8b939d8a4790e28ca68c7091b18d6a96d488bb96c8918d97ce8f8f90fc92f78ac988dc97fb898f93ea8f6396448f6b90d194c98c7190448c4ae39592759785977294fcee748c518b60894889a598568ed28d6b8ea896eb90b995b7985d95498cd28e8894ec8ca88d6e947791d98cd393b78bb9945c986590d2e3f8958598728d9895a09156906289e797d58ea98e8a8950e46f8bbb90e38ec98ada95918f4d8d71e47594ca9144e47a97c7904688f08ec58a4888b0946d89d496468c7c8bda89e88aa191db9563e4908ee18bea9297897096ce89d68a9d8c73e4aa88ef928391f9919089608d72919189d789ace4b4949c9789909b8b658fd28dd895ec89d88cd49548e4c993b89647e4cb948be4dd8a9ee4e0978e977497a88a8b9592e4d18eaa8a978a5796aa96489840e4f892d388fc91a094d78fd4986e95939496e548899293e3e54f8e4696f296f7986d979593a1e54de5619194e54191689796e5668cd5928e93f888b889e18ed68c759567e58291fb9649e58490e4e59d975a9786e5afe5b48a498c8c8f4f8d738a58897188df955c8c5591dc91b3e5dc97a095e28dbe97a18fd690bb909e95a18bdd90bc977694658ca98b4b8a6f979790658acf8a708c7691f5964b90dd8b96986c8b6c975f8cea8ceb93c792b290bf907a985f97408f948d758ed38ff78cec8e5d924ae6ae93a4964c8fdb8a4c92e595898de08d768ad190d3929996e18b4d948394ef89ea8e9191af8e928cab90d491968b4e897a91ab8b9790d58cd79848977893a58f52e750e75590678ed48c528cac935d8eb28c798b5097d68d8c90689243945f95d392d28d9e8c7d8bdf95d489de949792c7919793a68b7493a792fc9372948792ca91ac91a288a79841e79a906992789756895e89df93b9924288e18993914988e28ad2e78e975793df98598c5395948bbd93738ede947a8ef0908c978f8e5f90c18edf97a28f6496ec97ca8be093428a98906a92de8bfa93dd8a62e7e5e86e97e99353899494ab8fde8d7a96678be293ba92b6914b8f9b8b988d7c8e4b8bd19842985e93e792d592628c4ce8498a998dbd919992c892c1934c8bbe8fe093a8e86392b796e595c28a4a895b8ad58ad4e87ce87d8ad6958c8de3966888a291c9958d8d7e894090778f9c894197cb93a997a4977a8bf797b28c4791e0e4408a4b908f8ddb8fe1894297d7e8a994b9909d8ae597598f578e47909797a393ef894a90e1895f97eb978b9364919a89e096b6984990c290c396cae8db88c68fe28b66944289b98da08f87907b976193da97cc93aae8f2978a8a7a8ae897de8cda9597e94394f2904894d188f988b98e948ffc96dd977b8ad9e9608ef18d81946e927993e991ca89778bee8f788b5291cb8d9c8d829545e9a48b538b9b88bce9b88e4c8df8914e8cef8e498c7ee9ce986be9cb8956969092b9e9e894b5965096c293ce93bce9eb89958a9b8eb08d83894c8d9496b78c7be9f292df986891e98deb8ead985b949e8d8d968389a98b6f8d958cdb916cea8c9540ea92ea9797b48169816a817c815e824f8250825182528253825482558256825782588146818181488260826182628268816d816e8290816000b0';
 const SJIS = new Map();
 { let i = 0; for (const ch of SJIS_C) { SJIS.set(ch, parseInt(SJIS_H.substr(i * 4, 4), 16)); i++; } }
 function sjisBytes(str) {
@@ -489,14 +784,14 @@ function sjisFit(str, len) {
   return out;
 }
 const FIELDS = [ // [名前, 型, 長さ, 小数]
-  ['種類', 'C', 20], ['分け', 'C', 24], ['名前', 'C', 80], ['道の名前', 'C', 60], ['長さm', 'N', 10, 1],
-  ['できた年月', 'C', 10], ['形', 'C', 8], ['緯度', 'N', 12, 6], ['経度', 'N', 12, 6], ['OSM', 'C', 20],
+  ['種類', 'C', 30], ['分け', 'C', 40], ['名前', 'C', 80], ['道の名前', 'C', 60], ['長さm', 'N', 10, 1],
+  ['できた年月', 'C', 10], ['形', 'C', 8], ['緯度', 'N', 12, 6], ['経度', 'N', 12, 6], ['出どころ', 'C', 40], ['OSM', 'C', 20],
 ];
 function rowOf(f) {
   const [name, date, shape, road] = (f.info || '|||').split('|');
   const line = f.lat.length > 1 && !f.closed;
   return [KINDS[f.k].name, (SUBS[f.s] || ['', ''])[1], name || '', road || '', line ? f.len : null,
-          date || '', shape || '', f.mlat, f.mlon, `${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`];
+          date || '', shape || '', f.mlat, f.mlon, SRC[f.src] || '', f.src === 'osm' ? `${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}` : ''];
 }
 function makeDbf(rows) {
   const recLen = 1 + FIELDS.reduce((a, f) => a + f[2], 0), headLen = 32 + 32 * FIELDS.length + 1;
@@ -592,10 +887,8 @@ function featuresInView() {
   const b = map.getBounds();
   const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
   const out = [];
-  for (const code of codesIn(x0, y0, x1, y1)) {
-    const list = tiles.get(code);
-    if (Array.isArray(list)) for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) out.push(f);
-  }
+  for (const list of listsIn(x0, y0, x1, y1, map.getZoom()).lists)
+    for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) out.push(f);
   return out;
 }
 function buildSisZip() {
@@ -610,6 +903,7 @@ function buildSisZip() {
     '',
     `kouzoubutsu_point … 全部（${list.length} か所）を点で。線のものは、線の長さの真ん中の点`,
     `kouzoubutsu_line  … 線で登録されているもの（${lines.length} 本）を線で`,
+    '「出どころ」の列：OpenStreetMap／地理院地図／推定（地理院地図の道・鉄道と水路が、橋の印なしで交わる所。小さい橋のこともある）',
     '',
     LEGEND.map(i => `${KINDS[i].name} ${counts[i]} か所`).join('・'),
     '',
@@ -623,7 +917,8 @@ function buildSisZip() {
     '',
     'OpenStreetMap に登録されているものだけです。登録されていない構造物は入っていません。台帳や現地で確かめてください。',
     `出典：© OpenStreetMap contributors（ODbL 1.0  https://www.openstreetmap.org/copyright ）${dataDate ? '　' + dataDate + ' 時点' : ''}`,
-    'このデータを使った図などには「© OpenStreetMap contributors」と書いてください。',
+    '地理院地図からのもの・推定：地理院地図Vector（国土地理院）を加工して作成（ https://maps.gsi.go.jp/vector/ ）',
+    'このデータを使った図などには「© OpenStreetMap contributors」「国土地理院」と書いてください。',
   ].join('\r\n') + '\r\n';
   const files = [];
   for (const [base, [shp, shx], rows] of [['kouzoubutsu_point', pointShp, list.map(rowOf)], ['kouzoubutsu_line', lineShp, lines.map(rowOf)]]) {

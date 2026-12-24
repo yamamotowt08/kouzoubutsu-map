@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>構造物さがし地図</title>
-<meta name="description" content="OpenStreetMap に登録されているカルバート（水路・道がくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。しるしをクリックすると名前や長さが出ます。">
+<meta name="description" content="OpenStreetMap と地理院地図から、カルバート（水路・道がくぐる所）・樋門・樋管・水門・堰・床止めと、カルバートの候補（推定）を地図に出します。しるしをクリックすると名前や長さが出ます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root {
@@ -61,6 +61,11 @@
   .kv { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 8px; font-size: .86rem; margin: 0; }
   .kv dt { color: var(--sub); }
   .kv dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .note { margin: 0 0 6px; font-size: .82rem; color: var(--sub); }
+  .photo { position: relative; height: 180px; overflow: hidden; border-radius: 8px; margin: 8px 0 0; background: #c8d0d8; cursor: pointer; }
+  .photo img { position: absolute; width: 256px; height: 256px; max-width: none; }
+  .photo .cross { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 3px solid #ffd43b; border-radius: 50%; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; }
+  .photo .cap { position: absolute; left: 6px; bottom: 3px; font-size: .72rem; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: .86rem; }
   .links a, .src a { color: var(--accent-2); }
   .src { font-size: .76rem; color: var(--sub); margin: 14px 0 0; }
@@ -84,7 +89,7 @@
 <body>
 <aside id="side">
   <h1>構造物さがし地図</h1>
-  <p class="lead" id="lead">カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。</p>
+  <p class="lead" id="lead">カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。もっと拡大すると、地理院地図からも取り出して、カルバートの候補（推定）も出します。</p>
   <p class="example">たとえば「つくば市」と入れてさがす<span class="ex-arrow">→</span>紫の線をクリック<span class="ex-arrow">→</span>「カルバート（道）・長さ 約 30m」と出る</p>
 
   <section class="card">
@@ -125,7 +130,7 @@
   <p class="dl" id="dl" hidden>ダウンロード：<a href="download/KouzoubutsuMap.zip">アプリ（EXE）</a><a href="download/kouzoubutsu-map-html.zip">HTML 版</a></p>
 
   <p class="src">OpenStreetMap（みんなで作っている地図）に登録されているものだけを出しています。登録されていない構造物は出ません。まちがいもあるので、台帳や現地で確かめてください。<br>
-  出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
+  出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。拡大したときのしるしと候補は<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>（国土地理院）を加工。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
 </aside>
 <div id="mapWrap">
   <div id="map"></div>
@@ -141,16 +146,22 @@ const KINDS = [
   { name: '樋門・樋管・水門', color: '#1971c2', shape: 'dot' },
   { name: '堰・床止め', color: '#c2255c', shape: 'bar' },
   { name: 'カルバート（道）', color: '#7048e8', shape: 'line' },
+  { name: 'カルバートの候補（推定）', color: '#f59f00', shape: 'ring' },
 ];
-const LEGEND = [0, 3, 1, 2]; // 凡例にならべる順
-const RANK = [0, 2, 3, 1];   // 重ねる順（大きいほど上。小さな点が線にかくれないように）
+const LEGEND = [0, 3, 1, 2, 4]; // 凡例にならべる順
+const RANK = [1, 3, 4, 2, 0];   // 重ねる順（大きいほど上。小さな点が線にかくれないように。候補はいちばん下）
 const SUBS = [
   ['水路の種類', '川'], ['水路の種類', '小川'], ['水路の種類', 'みぞ・小さな水路'], ['水路の種類', '排水路'],
   ['水路の種類', '用水路'], ['水路の種類', 'そのほか'],
   ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '水門・閘門'],
   ['種類', '堰・床止め'], ['種類', '堰（頭首工）'],
   ['くぐるもの', '車の通る道'], ['くぐるもの', '歩道・自転車道'],
+  // ここから地理院地図から取り出したもの
+  ['水路の種類', '人工水路（地下）'],
+  ['交わるもの', '道路と水路（橋の印なし）'], ['交わるもの', '鉄道と水路（橋の印なし）'],
+  ['交わるもの', '道路と高速道路（橋の印なし）'],
 ];
+const SRC = { osm: 'OpenStreetMap', gsi: '地理院地図', est: '推定（地理院地図の道・鉄道と水路）' };
 const DATA_VER = 'dev';
 // ここから、しるしを出す。数が少ないとき（県だけの版など）は、県全体が見える広さから出す
 let MIN_ZOOM = 11;
@@ -164,6 +175,7 @@ function markSvg(k) {
   const c = KINDS[k].color;
   if (KINDS[k].shape === 'line') return `<svg class="mark" viewBox="0 0 16 16"><path d="M2 13 14 3" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M2 13 14 3" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
   if (KINDS[k].shape === 'dot') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`;
+  if (KINDS[k].shape === 'ring') return `<svg class="mark" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="${c}" stroke-width="3"/></svg>`;
   return `<svg class="mark" viewBox="0 0 16 16"><rect x="1.5" y="5" width="13" height="6" rx="1" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
 }
 $('legend').innerHTML = LEGEND.map(i =>
@@ -225,29 +237,32 @@ function decode(data) {
     const lat = [], lon = [];
     let y = 0, x = 0;
     for (let i = 0; i < pts.length; i += 2) { y += pts[i]; x += pts[i + 1]; lat.push(y / 1e5); lon.push(x / 1e5); }
-    const f = { id, k, s, info: data.t[t] || '', lat, lon, x: lon.map(toX), y: lat.map(toY), len: 0 };
-    const seg = [];
-    for (let i = 1; i < lat.length; i++) { const d = distM(lat[i - 1], lon[i - 1], lat[i], lon[i]); seg.push(d); f.len += d; }
-    const n = lat.length;
-    f.closed = n >= 4 && lat[0] === lat[n - 1] && lon[0] === lon[n - 1];
-    if (f.closed) {
-      // 囲み（面）で登録されているものは、中心にしるし
-      f.mlat = lat.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
-      f.mlon = lon.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
-    } else {
-      // 線の長さの真ん中に、しるしの点
-      let mi = 0, run = 0, t2 = 0;
-      for (; mi < seg.length; mi++) { if (run + seg[mi] >= f.len / 2 && seg[mi] > 0) { t2 = (f.len / 2 - run) / seg[mi]; break; } run += seg[mi]; }
-      if (mi >= seg.length) { mi = 0; t2 = 0; }
-      const j = Math.min(mi + 1, n - 1);
-      f.mlat = lat[mi] + (lat[j] - lat[mi]) * t2; f.mlon = lon[mi] + (lon[j] - lon[mi]) * t2;
-    }
-    f.mx = toX(f.mlon); f.my = toY(f.mlat);
-    f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
-    out.push(f);
+    out.push(finish({ id, src: 'osm', k, s, info: data.t[t] || '', lat, lon, x: lon.map(toX), y: lat.map(toY) }));
   }
   out.sort((a, b) => RANK[a.k] - RANK[b.k]);
   return out;
+}
+// 長さ・真ん中の点・広がりを計算する
+function finish(f) {
+  const { lat, lon } = f, n = lat.length, seg = [];
+  f.len = 0;
+  for (let i = 1; i < n; i++) { const d = distM(lat[i - 1], lon[i - 1], lat[i], lon[i]); seg.push(d); f.len += d; }
+  f.closed = n >= 4 && lat[0] === lat[n - 1] && lon[0] === lon[n - 1];
+  if (f.closed) {
+    // 囲み（面）で登録されているものは、中心にしるし
+    f.mlat = lat.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+    f.mlon = lon.slice(0, -1).reduce((a, v) => a + v, 0) / (n - 1);
+  } else {
+    // 線の長さの真ん中に、しるしの点
+    let mi = 0, run = 0, t2 = 0;
+    for (; mi < seg.length; mi++) { if (run + seg[mi] >= f.len / 2 && seg[mi] > 0) { t2 = (f.len / 2 - run) / seg[mi]; break; } run += seg[mi]; }
+    if (mi >= seg.length) { mi = 0; t2 = 0; }
+    const j = Math.min(mi + 1, n - 1);
+    f.mlat = lat[mi] + (lat[j] - lat[mi]) * t2; f.mlon = lon[mi] + (lon[j] - lon[mi]) * t2;
+  }
+  f.mx = toX(f.mlon); f.my = toY(f.mlat);
+  f.x0 = Math.min(...f.x); f.x1 = Math.max(...f.x); f.y0 = Math.min(...f.y); f.y1 = Math.max(...f.y);
+  return f;
 }
 function getTile(code) {
   if (tiles.has(code)) {
@@ -280,6 +295,265 @@ function codesIn(x0, y0, x1, y1) {
   return r;
 }
 
+// ---- 地理院地図（ベクトルタイル）から取り出す ----
+// 地図をズーム GSI_ZOOM まで拡大すると、見えている所の地理院地図のデータ（ズーム 14 のタイル、約 2km 四方）を読み、
+// せき・水門・人工水路（地下）・短い道のトンネルのしるしと、道・鉄道と水路が交わる所（カルバートの候補）を足す。
+// 地物コードは「地理院地図Vector 地物コード及び表示ズームレベル一覧」による
+const GSI_ZOOM = 14, GZ = 14, GN = 1 << GZ;
+const GSI_URL = 'https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/';
+const GSI_KEEP = 150;              // 覚えておくタイルの数
+const gsiTiles = new Map();        // "x/y" → しるしの配列 か Promise
+const ROAD_NORMAL = new Set([2701, 2711, 2721, 2731]);  // 道路・庭園路・徒歩道・石段の通常部（橋・トンネルでない）
+const ROAD_TUNNEL = new Set([2704, 2714, 2724, 2734]);  // それぞれのトンネル
+const WATER_LINE = new Set([5301, 5302, 5321]);         // 1 本の線でかく川・水路、枯れ川、人工水路（空間）
+const ROAD_MAX = 60;               // これより長い（つながった）トンネルは山のトンネルなどとして外す
+const SUB_GATE = 6, SUB_WEIR = 9, SUB_ROAD = 11, SUB_FOOT = 12, SUB_UNDER = 13, SUB_X_ROAD = 14, SUB_X_RAIL = 15, SUB_X_MOTOR = 16;
+
+// ベクトルタイル（Mapbox Vector Tile）を読む小さなしくみ
+class Pbf {
+  constructor(b) { this.b = b; this.p = 0; }
+  varint() { let r = 0, m = 1, c; do { c = this.b[this.p++]; r += (c & 0x7f) * m; m *= 128; } while (c >= 0x80); return r; }
+  bytes() { const n = this.varint(), s = this.p; this.p += n; return this.b.subarray(s, this.p); }
+  skip(wt) { if (wt === 0) this.varint(); else if (wt === 1) this.p += 8; else if (wt === 2) this.p += this.varint(); else if (wt === 5) this.p += 4; }
+  *fields() { while (this.p < this.b.length) { const t = this.varint(); yield [t >> 3, t & 7]; } }
+}
+const utf8 = new TextDecoder();
+function mvtValue(b) {
+  const pb = new Pbf(b), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  for (const [f, wt] of pb.fields()) {
+    if (f === 1) return utf8.decode(pb.bytes());
+    if (f === 2) { const v = dv.getFloat32(pb.p, true); pb.p += 4; return v; }
+    if (f === 3) { const v = dv.getFloat64(pb.p, true); pb.p += 8; return v; }
+    if (f === 4 || f === 5) return pb.varint();
+    if (f === 6) { const v = pb.varint(); return v % 2 ? -(v + 1) / 2 : v / 2; }
+    if (f === 7) return !!pb.varint();
+    pb.skip(wt);
+  }
+  return null;
+}
+// { 層の名前: { extent, features: [{ props, geom: [[[x, y], …], …] }] } }
+function decodeMvt(buf) {
+  const layers = {}, top = new Pbf(buf);
+  for (const [f, wt] of top.fields()) {
+    if (f !== 3) { top.skip(wt); continue; }
+    const pb = new Pbf(top.bytes()), L = { name: '', extent: 4096, keys: [], values: [], raw: [], features: [] };
+    for (const [g, wt2] of pb.fields()) {
+      if (g === 1) L.name = utf8.decode(pb.bytes());
+      else if (g === 2) L.raw.push(pb.bytes());
+      else if (g === 3) L.keys.push(utf8.decode(pb.bytes()));
+      else if (g === 4) L.values.push(mvtValue(pb.bytes()));
+      else if (g === 5) L.extent = pb.varint();
+      else pb.skip(wt2);
+    }
+    for (const r of L.raw) {
+      const fp = new Pbf(r), feat = { props: {}, geom: [] };
+      let geo = null;
+      for (const [h, wt3] of fp.fields()) {
+        if (h === 2) { const t = new Pbf(fp.bytes()); while (t.p < t.b.length) { const k = t.varint(), v = t.varint(); feat.props[L.keys[k]] = L.values[v]; } }
+        else if (h === 4) geo = fp.bytes();
+        else fp.skip(wt3);
+      }
+      if (geo) {
+        const g = new Pbf(geo), zz = n => (n >>> 1) ^ -(n & 1);
+        let x = 0, y = 0, cur = null;
+        while (g.p < geo.length) {
+          const ci = g.varint(), cmd = ci & 7, cnt = ci >> 3;
+          if (cmd === 1 || cmd === 2) {
+            for (let i = 0; i < cnt; i++) {
+              x += zz(g.varint()); y += zz(g.varint());
+              if (cmd === 1) { cur = [[x, y]]; feat.geom.push(cur); } else if (cur) cur.push([x, y]);
+            }
+          } else if (cmd === 7 && cur) cur.push(cur[0]);
+        }
+      }
+      L.features.push(feat);
+    }
+    delete L.raw;
+    layers[L.name] = L;
+  }
+  return layers;
+}
+
+// 0〜1 の地図座標の線から、しるしを作る
+const yToLat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v))) * 180 / Math.PI;
+function gsiFeature(src, k, s, pts) {
+  const x = pts.map(p => p[0]), y = pts.map(p => p[1]);
+  return finish({ id: 0, src, k, s, info: '', x, y, lon: x.map(v => v * 360 - 180), lat: y.map(yToLat) });
+}
+// 0〜1 座標で 1m がどれくらいか（その緯度で）
+const normPerM = lat => 1 / (40075016.686 * Math.cos(lat * Math.PI / 180));
+// strict のときは、端どうしがつながっている所（道どうしの交差点）は数えない。
+// 道と水路は、地理院地図では交わる所で同じ点を共有していることが多いので、端も数える
+function segCross(ax, ay, bx, by, cx, cy, dx, dy, strict) {
+  const r = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+  if (!r) return null;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / r;
+  const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / r;
+  const e = strict ? 0.001 : -1e-9;
+  if (t <= e || t >= 1 - e || u <= e || u >= 1 - e) return null;
+  return [ax + t * (bx - ax), ay + t * (by - ay)];
+}
+function bboxOf(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return [x0, y0, x1, y1];
+}
+// A の線と B の線が交わる所（タイルの中の点だけ）
+function crossings(A, B, inTile, strict) {
+  const out = [];
+  for (const a of A) for (const b of B) {
+    if (a.bb[0] > b.bb[2] || a.bb[2] < b.bb[0] || a.bb[1] > b.bb[3] || a.bb[3] < b.bb[1]) continue;
+    for (let i = 1; i < a.pts.length; i++) for (let j = 1; j < b.pts.length; j++) {
+      const p = segCross(a.pts[i - 1][0], a.pts[i - 1][1], a.pts[i][0], a.pts[i][1], b.pts[j - 1][0], b.pts[j - 1][1], b.pts[j][0], b.pts[j][1], strict);
+      if (p && inTile(p)) out.push(p);
+    }
+  }
+  return out;
+}
+// 点 p（0〜1 座標）と、しるし f の線までの距離（m）
+function distToFeature(p, f) {
+  const per = normPerM(yToLat(p[1]));
+  let d = Math.hypot(f.mx - p[0], f.my - p[1]);
+  for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(p[0], p[1], f.x[i - 1], f.y[i - 1], f.x[i], f.y[i]));
+  return d / per;
+}
+
+function gsiExtract(layers, tx, ty) {
+  const lines = (name, pred) => {
+    const L = layers[name], r = [];
+    if (!L) return r;
+    for (const f of L.features) {
+      if (!pred(f.props)) continue;
+      for (const ring of f.geom) {
+        const pts = ring.map(([x, y]) => [(tx + x / L.extent) / GN, (ty + y / L.extent) / GN]);
+        r.push({ p: f.props, pts, bb: bboxOf(pts) });
+      }
+    }
+    return r;
+  };
+  const x0 = tx / GN, x1 = (tx + 1) / GN, y0 = ty / GN, y1 = (ty + 1) / GN;
+  const inTile = p => p[0] >= x0 && p[0] < x1 && p[1] >= y0 && p[1] < y1;
+  const out = [];
+  // せき・水門（線でかかれている）
+  for (const g of lines('structurel', p => p.ftCode === 5514 || p.ftCode === 5515)) {
+    const f = gsiFeature('gsi', g.p.ftCode === 5514 ? 2 : 1, g.p.ftCode === 5514 ? SUB_WEIR : SUB_GATE, g.pts);
+    if (inTile([f.mx, f.my])) out.push(f);
+  }
+  // 人工水路（地下）＝暗渠
+  for (const g of lines('river', p => p.ftCode === 5322)) {
+    const f = gsiFeature('gsi', 0, SUB_UNDER, g.pts);
+    if (inTile([f.mx, f.my])) out.push(f);
+  }
+  // 道のトンネル：つながっているものを合わせて ROAD_MAX m まで（山のトンネルを外す）
+  const tun = lines('road', p => ROAD_TUNNEL.has(p.ftCode));
+  const parent = tun.map((_, i) => i);
+  const root = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const key = q => Math.round(q[0] * 1e9) + ',' + Math.round(q[1] * 1e9);
+  const at = new Map();
+  tun.forEach((g, i) => { for (const q of [g.pts[0], g.pts[g.pts.length - 1]]) { const k2 = key(q); if (at.has(k2)) parent[root(i)] = root(at.get(k2)); else at.set(k2, i); } });
+  const feats = tun.map(g => gsiFeature('gsi', 3, g.p.ftCode >= 2724 ? SUB_FOOT : SUB_ROAD, g.pts));
+  const total = new Map();
+  feats.forEach((f, i) => total.set(root(i), (total.get(root(i)) || 0) + f.len));
+  feats.forEach((f, i) => { if (total.get(root(i)) <= ROAD_MAX && inTile([f.mx, f.my])) out.push(f); });
+  // カルバートの候補：交わるのに橋の印がない所
+  const roads = lines('road', p => ROAD_NORMAL.has(p.ftCode));
+  const water = lines('river', p => WATER_LINE.has(p.ftCode));
+  const rails = lines('railway', p => p.railState === 0);
+  const motor = roads.filter(g => g.p.motorway === 1), local = roads.filter(g => g.p.motorway !== 1);
+  const cand = [];
+  for (const p of crossings(roads, water, inTile)) cand.push([p, SUB_X_ROAD]);
+  for (const p of crossings(rails, water, inTile)) cand.push([p, SUB_X_RAIL]);
+  // 地理院地図では、細い水路の線は道の手前（1〜8m）で途切れている（道の下の部分はかかない）。
+  // 道・鉄道の両側で水路の端が向かい合っていれば、その下をくぐっている（カルバート）。橋の印がある所は外す
+  const bridges = lines('road', p => p.ftCode % 10 === 3 && p.ftCode >= 2701 && p.ftCode <= 2733)
+    .concat(lines('railway', p => p.railState === 1));
+  const ends = [];
+  water.forEach((g, i) => { ends.push({ p: g.pts[0], i }); ends.push({ p: g.pts[g.pts.length - 1], i }); });
+  const per = normPerM(yToLat((y0 + y1) / 2)), far = 30 * per, close = 1.5 * per;
+  for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) {
+    const A = ends[a], B = ends[b];
+    if (A.i === B.i) continue;
+    const dd = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1]);
+    if (dd > far || dd < close) continue;
+    const gap = [{ pts: [A.p, B.p], bb: bboxOf([A.p, B.p]) }];
+    if (crossings(gap, bridges, () => true).length) continue;
+    const r = crossings(gap, roads, inTile);
+    if (r.length) { cand.push([r[0], SUB_X_ROAD]); continue; }
+    const q = crossings(gap, rails, inTile);
+    if (q.length) cand.push([q[0], SUB_X_RAIL]);
+  }
+  for (const p of crossings(local, motor, inTile, true)) cand.push([p, SUB_X_MOTOR]);
+  for (const [p, s] of cand) {
+    // 上下線が分かれた道などで、すぐ近くに 2 つできたものは 1 つに
+    if (out.some(f => f.k === 4 && Math.hypot(f.mx - p[0], f.my - p[1]) / normPerM(f.mlat) < 12)) continue;
+    out.push(gsiFeature('est', 4, s, [p]));
+  }
+  return out;
+}
+// OpenStreetMap にもあるもの（同じ構造物）は出さない
+function dropDuplicates(list, osmFeats) {
+  const near = (p, kinds, m) => osmFeats.some(o => kinds.includes(o.k) && distToFeature(p, o) < m);
+  const keep = [];
+  for (const f of list) {
+    const p = [f.mx, f.my];
+    if (f.k === 0 && near(p, [0], 15)) continue;
+    if ((f.k === 1 || f.k === 2) && near(p, [1, 2], 30)) continue;
+    if (f.k === 3 && near(p, [3], 15)) continue;
+    if (f.k === 4 && (near(p, [0, 3], 15) || near(p, [1, 2], 15) ||
+                      keep.some(g => g.k !== 4 && distToFeature(p, g) < 15))) continue;
+    keep.push(f);
+  }
+  return keep;
+}
+
+function gsiKeysIn(x0, y0, x1, y1) {
+  const a = Math.max(0, Math.floor(x0 * GN)), b = Math.min(GN - 1, Math.floor(x1 * GN));
+  const c = Math.max(0, Math.floor(y0 * GN)), d = Math.min(GN - 1, Math.floor(y1 * GN));
+  const r = [];
+  if ((b - a + 1) * (d - c + 1) > 300) return r; // 広すぎるときは読まない
+  for (let x = a; x <= b; x++) for (let y = c; y <= d; y++) r.push(x + '/' + y);
+  return r;
+}
+function getGsi(k) {
+  if (gsiTiles.has(k)) {
+    const v = gsiTiles.get(k);
+    gsiTiles.delete(k); gsiTiles.set(k, v);
+    return Promise.resolve(v);
+  }
+  const p = (async () => {
+    setLoading(1);
+    try {
+      const [tx, ty] = k.split('/').map(Number);
+      const res = await fetch(`${GSI_URL}${GZ}/${tx}/${ty}.pbf`);
+      let list = res.ok ? gsiExtract(decodeMvt(new Uint8Array(await res.arrayBuffer())), tx, ty) : [];
+      // 同じ所の OpenStreetMap のしるしとくらべる
+      const m = 60 / GN / 2400;
+      const bx0 = tx / GN - m, bx1 = (tx + 1) / GN + m, by0 = ty / GN - m, by1 = (ty + 1) / GN + m;
+      const osm = [];
+      for (const l of await Promise.all(codesIn(bx0, by0, bx1, by1).map(getTile)))
+        for (const o of l) if (o.x0 <= bx1 && o.x1 >= bx0 && o.y0 <= by1 && o.y1 >= by0) osm.push(o);
+      list = dropDuplicates(list, osm);
+      list.sort((a, b) => RANK[a.k] - RANK[b.k]);
+      gsiTiles.delete(k); gsiTiles.set(k, list);
+      for (const [kk, v] of gsiTiles) { if (gsiTiles.size <= GSI_KEEP) break; if (Array.isArray(v)) gsiTiles.delete(kk); }
+      return list;
+    } catch (e) {
+      gsiTiles.delete(k);
+      return [];
+    } finally { setLoading(-1); }
+  })();
+  gsiTiles.set(k, p);
+  return p;
+}
+// 0〜1 座標の範囲の、読み終わったしるしの配列（OpenStreetMap と地理院地図）
+function listsIn(x0, y0, x1, y1, z) {
+  const out = [];
+  let ready = true;
+  for (const code of codesIn(x0, y0, x1, y1)) { const l = tiles.get(code); if (Array.isArray(l)) out.push(l); else ready = false; }
+  if (z >= GSI_ZOOM) for (const k of gsiKeysIn(x0, y0, x1, y1)) { const l = gsiTiles.get(k); if (Array.isArray(l)) out.push(l); else ready = false; }
+  return { lists: out, ready };
+}
+
 // ---- 地図 ----
 const map = L.map('map', { minZoom: 5, maxZoom: 18 }).setView([36.2, 138.0], 5);
 const GSI = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
@@ -308,6 +582,11 @@ function drawFeature(ctx, f, ox, oy, W, z) {
     path(); ctx.lineWidth = w + 3; ctx.strokeStyle = '#fff'; ctx.stroke();
     path(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
   }
+  if (f.k === 4) { // 候補：白い丸に色のふち
+    ctx.beginPath(); ctx.arc(mx, my, dotR(z) - 0.5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke();
+    return;
+  }
   // 短くて線が見えないときも、真ん中にしるし
   if (f.k === 1) {
     ctx.beginPath(); ctx.arc(mx, my, dotR(z), 0, 2 * Math.PI);
@@ -330,7 +609,9 @@ const KzLayer = L.GridLayer.extend({
     const ox = coords.x * size.x, oy = coords.y * size.y;
     const m = 12 / W; // しるしがはみ出す分
     const x0 = ox / W - m, x1 = (ox + size.x) / W + m, y0 = oy / W - m, y1 = (oy + size.y) / W + m;
-    Promise.all(codesIn(x0, y0, x1, y1).map(getTile)).then(lists => {
+    const jobs = codesIn(x0, y0, x1, y1).map(getTile);
+    if (z >= GSI_ZOOM) jobs.push(...gsiKeysIn(x0, y0, x1, y1).map(getGsi));
+    Promise.all(jobs).then(lists => {
       const ctx = tile.getContext('2d');
       ctx.scale(ratio, ratio);
       const hits = [];
@@ -344,7 +625,7 @@ const KzLayer = L.GridLayer.extend({
   },
 });
 const layer = new KzLayer({ minZoom: MIN_ZOOM, maxZoom: 18, zIndex: 5,
-  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' }).addTo(map);
+  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>・<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>を加工' }).addTo(map);
 
 // ---- この地図の中の数 ----
 let countTimer = 0;
@@ -359,15 +640,12 @@ function updateCount() {
   }
   const b = map.getBounds();
   const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
-  const n = [0, 0, 0, 0];
-  let ready = true;
-  for (const code of codesIn(x0, y0, x1, y1)) {
-    const list = tiles.get(code);
-    if (!Array.isArray(list)) { ready = false; continue; }
-    for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) n[f.k]++;
-  }
-  KINDS.forEach((k, i) => { $('cnt' + i).textContent = `${n[i].toLocaleString()} か所`; });
-  $('countNote').textContent = ready ? '' : '読み込み中…';
+  const n = KINDS.map(() => 0), z = map.getZoom();
+  const { lists, ready } = listsIn(x0, y0, x1, y1, z);
+  for (const list of lists) for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) n[f.k]++;
+  KINDS.forEach((k, i) => { $('cnt' + i).textContent = i === 4 && z < GSI_ZOOM ? '―' : `${n[i].toLocaleString()} か所`; });
+  $('countNote').textContent = !ready ? '読み込み中…'
+    : z < GSI_ZOOM ? '地理院地図からのしるしと「候補」は、もう少し拡大すると出ます。' : '地理院地図からのしるしと「候補」も入っています。';
 }
 map.on('moveend zoomend', updateCount);
 $('zoomMsg').addEventListener('click', () => map.setZoom(Math.max(MIN_ZOOM + 1, 12)));
@@ -396,13 +674,12 @@ function nearest(latlng) {
   const cx = toX(latlng.lng) * W, cy = toY(latlng.lat) * W;
   const r = 10 / W, qx = cx / W, qy = cy / W;
   let best = null, bestD = 10;
-  for (const code of codesIn(qx - r, qy - r, qx + r, qy + r)) {
-    const list = tiles.get(code);
-    if (!Array.isArray(list)) continue;
+  for (const list of listsIn(qx - r, qy - r, qx + r, qy + r, map.getZoom()).lists) {
     for (const f of list) {
       if (f.x0 > qx + r || f.x1 < qx - r || f.y0 > qy + r || f.y1 < qy - r) continue;
       // 点のしるし（樋門・堰・カルバートの真ん中）は少し広めにとる
       let d = Math.hypot(f.mx * W - cx, f.my * W - cy) - (f.k === 0 || f.k === 3 ? 2 : 4);
+      if (f.k === 4) d += 3; // 候補は、ほかのしるしと重なったら後回し
       for (let i = 1; i < f.x.length; i++) d = Math.min(d, segDist(cx, cy, f.x[i - 1] * W, f.y[i - 1] * W, f.x[i] * W, f.y[i] * W));
       if (d < bestD || (best && d === bestD && RANK[f.k] > RANK[best.k])) { best = f; bestD = d; }
     }
@@ -420,7 +697,7 @@ function showFeature(f) {
   const [name, date, shape, road] = (f.info || '|||').split('|');
   const [subLabel, subValue] = SUBS[f.s] || ['種類', ''];
   const rows = [];
-  rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
+  if (f.src === 'osm' || name) rows.push([f.k === 0 ? '水路の名前' : '名前', name || '（登録なし）']);
   rows.push([subLabel, subValue]);
   if (road) rows.push(['道の名前', road]);
   if (shape) rows.push(['形', shape]);
@@ -428,13 +705,31 @@ function showFeature(f) {
   if (date) rows.push(['できた年月', date.replace(/^(\d{4})-0?(\d+)(?:-0?(\d+))?$/, (s, y, m, d) => `${y}年${m}月` + (d ? `${d}日` : ''))]);
   const lat = f.mlat.toFixed(6), lon = f.mlon.toFixed(6);
   rows.push(['緯度・経度', `${lat}, ${lon}`]);
-  const osm = `https://www.openstreetmap.org/${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`;
+  rows.push(['出どころ', SRC[f.src] || '']);
+  const osm = f.src === 'osm'
+    ? `<a href="https://www.openstreetmap.org/${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}" target="_blank" rel="noopener">OpenStreetMap で見る</a>` : '';
   $('info').innerHTML =
     `<p class="kind">${markSvg(f.k)}${esc(KINDS[f.k].name)}</p>` +
+    (f.k === 4 ? '<p class="note">地図の線が交わっているだけの推定です。小さい橋のこともあります。下の航空写真で確かめてください。</p>' : '') +
     `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` +
+    photoHtml(f.mlat, f.mlon) +
     `<p class="links"><a href="https://maps.gsi.go.jp/#18/${lat}/${lon}/" target="_blank" rel="noopener">地理院地図で見る</a>` +
-    `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google マップで見る</a>` +
-    `<a href="${osm}" target="_blank" rel="noopener">OpenStreetMap で見る</a></p>`;
+    `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google マップで見る</a>${osm}</p>`;
+  const ph = $('info').querySelector('.photo');
+  if (ph) ph.addEventListener('click', () => {
+    $('base').value = 'photo'; $('base').dispatchEvent(new Event('change'));
+    map.setView([f.mlat, f.mlon], 18);
+  });
+}
+// その場所の航空写真（地理院の写真、ズーム 18）を小さく出す。押すと地図も航空写真にして寄る
+function photoHtml(lat, lon) {
+  const Z = 18, W = 256 * Math.pow(2, Z), px = toX(lon) * W, py = toY(lat) * W;
+  const imgs = [];
+  for (let tx = Math.floor((px - 220) / 256); tx <= Math.floor((px + 220) / 256); tx++)
+    for (let ty = Math.floor((py - 110) / 256); ty <= Math.floor((py + 110) / 256); ty++)
+      imgs.push(`<img alt="" src="https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${Z}/${tx}/${ty}.jpg" ` +
+        `style="left:calc(50% + ${Math.round(tx * 256 - px)}px);top:calc(50% + ${Math.round(ty * 256 - py)}px)" onerror="this.remove()">`);
+  return `<div class="photo" title="押すと地図を航空写真にして、ここに寄ります">${imgs.join('')}<span class="cross"></span><span class="cap">航空写真（地理院）</span></div>`;
 }
 map.on('click', e => {
   const f = nearest(e.latlng);
@@ -485,14 +780,14 @@ function sjisFit(str, len) {
   return out;
 }
 const FIELDS = [ // [名前, 型, 長さ, 小数]
-  ['種類', 'C', 20], ['分け', 'C', 24], ['名前', 'C', 80], ['道の名前', 'C', 60], ['長さm', 'N', 10, 1],
-  ['できた年月', 'C', 10], ['形', 'C', 8], ['緯度', 'N', 12, 6], ['経度', 'N', 12, 6], ['OSM', 'C', 20],
+  ['種類', 'C', 30], ['分け', 'C', 40], ['名前', 'C', 80], ['道の名前', 'C', 60], ['長さm', 'N', 10, 1],
+  ['できた年月', 'C', 10], ['形', 'C', 8], ['緯度', 'N', 12, 6], ['経度', 'N', 12, 6], ['出どころ', 'C', 40], ['OSM', 'C', 20],
 ];
 function rowOf(f) {
   const [name, date, shape, road] = (f.info || '|||').split('|');
   const line = f.lat.length > 1 && !f.closed;
   return [KINDS[f.k].name, (SUBS[f.s] || ['', ''])[1], name || '', road || '', line ? f.len : null,
-          date || '', shape || '', f.mlat, f.mlon, `${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`];
+          date || '', shape || '', f.mlat, f.mlon, SRC[f.src] || '', f.src === 'osm' ? `${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}` : ''];
 }
 function makeDbf(rows) {
   const recLen = 1 + FIELDS.reduce((a, f) => a + f[2], 0), headLen = 32 + 32 * FIELDS.length + 1;
@@ -588,10 +883,8 @@ function featuresInView() {
   const b = map.getBounds();
   const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
   const out = [];
-  for (const code of codesIn(x0, y0, x1, y1)) {
-    const list = tiles.get(code);
-    if (Array.isArray(list)) for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) out.push(f);
-  }
+  for (const list of listsIn(x0, y0, x1, y1, map.getZoom()).lists)
+    for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) out.push(f);
   return out;
 }
 function buildSisZip() {
@@ -606,6 +899,7 @@ function buildSisZip() {
     '',
     `kouzoubutsu_point … 全部（${list.length} か所）を点で。線のものは、線の長さの真ん中の点`,
     `kouzoubutsu_line  … 線で登録されているもの（${lines.length} 本）を線で`,
+    '「出どころ」の列：OpenStreetMap／地理院地図／推定（地理院地図の道・鉄道と水路が、橋の印なしで交わる所。小さい橋のこともある）',
     '',
     LEGEND.map(i => `${KINDS[i].name} ${counts[i]} か所`).join('・'),
     '',
@@ -619,7 +913,8 @@ function buildSisZip() {
     '',
     'OpenStreetMap に登録されているものだけです。登録されていない構造物は入っていません。台帳や現地で確かめてください。',
     `出典：© OpenStreetMap contributors（ODbL 1.0  https://www.openstreetmap.org/copyright ）${dataDate ? '　' + dataDate + ' 時点' : ''}`,
-    'このデータを使った図などには「© OpenStreetMap contributors」と書いてください。',
+    '地理院地図からのもの・推定：地理院地図Vector（国土地理院）を加工して作成（ https://maps.gsi.go.jp/vector/ ）',
+    'このデータを使った図などには「© OpenStreetMap contributors」「国土地理院」と書いてください。',
   ].join('\r\n') + '\r\n';
   const files = [];
   for (const [base, [shp, shx], rows] of [['kouzoubutsu_point', pointShp, list.map(rowOf)], ['kouzoubutsu_line', lineShp, lines.map(rowOf)]]) {
