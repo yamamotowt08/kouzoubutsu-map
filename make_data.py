@@ -50,9 +50,16 @@ SUB = {s: i for i, s in enumerate(SUBS)}
 WEIR_NAME = re.compile('堰|頭首工|床止|床固|落差工')
 # 道がくぐるカルバート：OSM では道路の短い「トンネル」で登録されていることが多い。
 # 山のトンネルと分けるため、長さ ROAD_MAX m までにする（茨城県で 10〜60m が約 1100 本、
-# 名前つきの山のトンネルはほぼ 60m より長い）。名前でカルバートとわかるものは長くても入れる
+# 名前つきの山のトンネルはほぼ 60m より長い）。名前でカルバートとわかるものは長くても入れる。
+# 長さは、地下でつながっている道（トンネルの道どうしが点を共有）を合わせた長さで見る。
+# 駅の地下通路のあみ目や、首都高の地下区間が短く分けて登録されているのを外すため
 ROAD_MAX, ROAD_MAX_NAMED = 60, 300
 BOX_NAME = re.compile('ボックス|カルバート|コルゲート|函渠|BOX|Box|アンダーパス')
+# 道の name がこういう名前なら、道の名前ではなくカルバートそのものの名前
+STRUCT_NAME = re.compile(BOX_NAME.pattern + '|トンネル|隧道|ずい道|ガード|地下道|架道橋')
+# 駅の中の通路・地下街・駐車場など（カルバートではない）
+INDOOR_NAME = re.compile('駅|改札|出入口|乗り?換|エスカレータ|エレベータ|階段|コンコース|連絡通路|番線|ホーム|'
+                         '地下[0-9０-９一二三四五]+階|駐車場|パーキング|駐輪|自転車置|地下街|Station|station')
 FOOT_HW = {'footway', 'path', 'cycleway', 'pedestrian', 'bridleway', 'steps'}
 SKIP_HW = {'corridor', 'elevator', 'platform', 'proposed', 'abandoned', 'razed', 'raceway', 'bus_stop'}
 Q = 1e5  # 座標は 1/100000 度（約 1m）の整数で持つ
@@ -80,6 +87,8 @@ def classify_tags(tags):
     if hw and not ww and tags.get('tunnel') in ('yes', 'culvert'):
         if hw in SKIP_HW or 'level' in tags or 'indoor' in tags:
             return None                  # 駅や建物の中の通路など
+        if INDOOR_NAME.search(tags.get('name', '') + tags.get('tunnel:name', '')):
+            return None
         return KIND_R, SUB['foot' if hw in FOOT_HW else 'road']
     if tags.get('tunnel') == 'culvert' or tags.get('man_made') == 'culvert':
         if ww in ('river', 'stream', 'ditch', 'drain', 'canal'):
@@ -104,7 +113,7 @@ def info_of(tags, kind):
         # 道の name は道路の名前。カルバートそのものの名前は tunnel:name
         road = name or tags.get('ref', '')
         name = tags.get('tunnel:name', '')
-        if not name and BOX_NAME.search(road):
+        if not name and STRUCT_NAME.search(road):
             name, road = road, ''
     date = tags.get('start_date', '')
     shape = {'box': '箱形', 'pipe': '管', 'arch': 'アーチ'}.get(tags.get('culvert', ''), '')
@@ -219,10 +228,14 @@ def main():
     # 1 回目：構造物をさがす（点はそのまま位置がわかる。線は点の番号だけ）
     feats = []           # [osm番号(点は−), 種類, 細かい分け, 文字, 位置 or 点の番号, 長さの上限]
     need = set()
+    tunnels = {}         # トンネルの道（カルバート（道）にしないものも）：番号 → 点の番号
     keys = osmium.filter.KeyFilter('tunnel', 'waterway', 'man_made')
     print('1 回目：構造物をさがしています…', flush=True)
     for o in osmium.FileProcessor(str(pbf), osmium.osm.NODE | osmium.osm.WAY).with_filter(keys):
         tags = {t.k: t.v for t in o.tags}
+        if o.is_way() and 'highway' in tags and tags.get('tunnel') in ('yes', 'culvert'):
+            tunnels[o.id] = [n.ref for n in o.nodes]
+            need.update(tunnels[o.id])
         c = classify(tags)
         if not c:
             continue
@@ -243,6 +256,27 @@ def main():
         if n.location.valid():
             loc[n.id] = (n.location.lat, n.location.lon)
 
+    # 地下でつながっているトンネルの道をまとめて、合わせた長さ
+    parent = {w: w for w in tunnels}
+    def root(w):
+        while parent[w] != w:
+            parent[w] = parent[parent[w]]
+            w = parent[w]
+        return w
+    first = {}
+    for w, refs in tunnels.items():
+        for r in refs:
+            if r in first:
+                parent[root(w)] = root(first[r])
+            else:
+                first[r] = w
+    group_len = {}
+    for w, refs in tunnels.items():
+        g = [loc[r] for r in refs if r in loc]
+        k = root(w)
+        group_len[k] = group_len.get(k, 0) + sum(dist_m(g[i], g[i + 1]) for i in range(len(g) - 1))
+    print(f'  トンネルの道 {len(tunnels)} 本（つながりで {len(group_len)} かたまり）', flush=True)
+
     # 区画ごとに分ける（線は長さの真ん中の点がある区画）
     tiles = {}
     for oid, kind, sub, info, geo, limit in feats:
@@ -250,8 +284,8 @@ def main():
             geo = [loc[r] for r in geo if r in loc]
             if not geo:
                 continue
-        if limit and sum(dist_m(geo[i], geo[i + 1]) for i in range(len(geo) - 1)) > limit:
-            continue                     # 長いトンネル（山のトンネルなど）
+        if limit and group_len.get(root(oid), 0) > limit:
+            continue                     # 長いトンネル（山のトンネル・駅の地下通路など）
         mid = middle(geo)
         code = mesh_of(*mid)
         if not code or (area and not area.contains(Point(mid[1], mid[0]))):

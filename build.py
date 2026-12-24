@@ -7,6 +7,7 @@ dist/kouzoubutsu-map-html.zip（index.html ＋ data フォルダ）を作る。
 データ（data/*.js）を作り直すときは先に .venv/bin/python make_data.py。
 """
 import hashlib
+import json
 import pathlib
 import zipfile
 
@@ -39,6 +40,31 @@ html = replace_once(html, f'<script src="{CDN}/leaflet.min.js"></script>',
 # data を作り直したら番号が変わり、見る人のブラウザに残った古いデータを使わなくなる
 ver = hashlib.sha1(idx.read_bytes()).hexdigest()[:8]
 html = replace_once(html, "const DATA_VER = 'dev';", f"const DATA_VER = '{ver}';")
+
+
+def sjis_table():
+    """SIS 用のシェープファイルに日本語を Shift_JIS で書くための表。
+    データ（名前など）と画面に出てくる字だけを入れる（全部入れると大きいので）"""
+    chars = set(c for c in html if ord(c) > 127)
+    for p in data:
+        s = p.read_text(encoding='utf-8')
+        if s.startswith('kzPut'):
+            for t in json.loads(s[s.index(',') + 1:s.rindex(')')])['t']:
+                chars.update(c for c in t if ord(c) > 127)
+    cs, hs = [], []
+    for c in sorted(chars):
+        try:
+            b = c.encode('cp932')
+        except UnicodeEncodeError:
+            continue  # Shift_JIS にない字は「?」になる
+        cs.append(c)
+        hs.append(b.hex().rjust(4, '0'))
+    return ''.join(cs), ''.join(hs)
+
+
+sc, sh = sjis_table()
+html = replace_once(html, "const SJIS_C = '', SJIS_H = '';",
+                    f"const SJIS_C = {json.dumps(sc, ensure_ascii=False)}, SJIS_H = '{sh}';")
 
 index = HERE / 'index.html'
 index.write_text(html, encoding='utf-8')

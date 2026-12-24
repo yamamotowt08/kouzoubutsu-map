@@ -64,6 +64,7 @@
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: .86rem; }
   .links a, .src a { color: var(--accent-2); }
   .src { font-size: .76rem; color: var(--sub); margin: 14px 0 0; }
+  #saveBtn { width: 100%; }
   .dl { font-size: .86rem; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .dl[hidden] { display: none; }
   .dl a { color: var(--accent-2); font-weight: bold; }
@@ -99,6 +100,12 @@
   <section class="card">
     <h2><span class="num">2</span>しるしをクリック</h2>
     <div id="info"><p class="info-empty">地図のしるしをクリックすると、ここに名前や長さが出ます。</p></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>SIS で使う</h2>
+    <button type="button" id="saveBtn">この地図の範囲を保存</button>
+    <p class="msg" id="saveMsg">シェープファイル（ZIP）ができます。展開して、SIS の「オーバーレイの追加」で .shp を読み込みます。</p>
   </section>
 
   <section class="card">
@@ -191,7 +198,10 @@ window.kzIndex = meta => {
     const [s, w, n, e] = v.b;
     index.set(code, { x0: toX(w), x1: toX(e), y0: toY(n), y1: toY(s) });
   }
-  if (meta.date) $('dataDate').textContent = `、${meta.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')} 時点`;
+  if (meta.date) {
+    dataDate = meta.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
+    $('dataDate').textContent = `、${dataDate} 時点`;
+  }
   if (meta.area) {
     $('lead').textContent = `${meta.area}の中にあるカルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止めを地図に出します。`;
     $('areaSrc').innerHTML = '県のふちは<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>（国土交通省）を加工。';
@@ -443,6 +453,194 @@ map.on('mousemove', e => {
     hoverReq = 0;
     map.getContainer().style.cursor = nearest(hoverLL) ? 'pointer' : '';
   });
+});
+
+// ---- SIS で使うシェープファイル（この地図の範囲）----
+// 日本語は Shift_JIS で書く（SIS など日本の GIS がそのまま読めるように）。
+// 表は build.py が、データと画面に出てくる字だけを入れる（ここでは空。表にない字は「?」）
+const SJIS_C = '', SJIS_H = '';
+const SJIS = new Map();
+{ let i = 0; for (const ch of SJIS_C) { SJIS.set(ch, parseInt(SJIS_H.substr(i * 4, 4), 16)); i++; } }
+function sjisBytes(str) {
+  const out = [];
+  for (const ch of String(str)) {
+    const c = ch.codePointAt(0);
+    if (c < 128) { out.push(c); continue; }
+    const v = SJIS.get(ch);
+    if (v === undefined) out.push(63);
+    else if (v > 255) out.push(v >> 8, v & 255);
+    else out.push(v);
+  }
+  return out;
+}
+// 決まった長さに切る（2 バイトの字の途中では切らない）
+function sjisFit(str, len) {
+  const out = [];
+  for (const ch of String(str)) {
+    const b = sjisBytes(ch);
+    if (out.length + b.length > len) break;
+    out.push(...b);
+  }
+  while (out.length < len) out.push(32);
+  return out;
+}
+const FIELDS = [ // [名前, 型, 長さ, 小数]
+  ['種類', 'C', 20], ['分け', 'C', 24], ['名前', 'C', 80], ['道の名前', 'C', 60], ['長さm', 'N', 10, 1],
+  ['できた年月', 'C', 10], ['形', 'C', 8], ['緯度', 'N', 12, 6], ['経度', 'N', 12, 6], ['OSM', 'C', 20],
+];
+function rowOf(f) {
+  const [name, date, shape, road] = (f.info || '|||').split('|');
+  const line = f.lat.length > 1 && !f.closed;
+  return [KINDS[f.k].name, (SUBS[f.s] || ['', ''])[1], name || '', road || '', line ? f.len : null,
+          date || '', shape || '', f.mlat, f.mlon, `${f.id < 0 ? 'node' : 'way'}/${Math.abs(f.id)}`];
+}
+function makeDbf(rows) {
+  const recLen = 1 + FIELDS.reduce((a, f) => a + f[2], 0), headLen = 32 + 32 * FIELDS.length + 1;
+  const buf = new Uint8Array(headLen + recLen * rows.length + 1), dv = new DataView(buf.buffer);
+  const d = new Date();
+  buf[0] = 3; buf[1] = d.getFullYear() - 1900; buf[2] = d.getMonth() + 1; buf[3] = d.getDate();
+  dv.setUint32(4, rows.length, true); dv.setUint16(8, headLen, true); dv.setUint16(10, recLen, true);
+  buf[29] = 0x13; // 文字は Shift_JIS（日本語）
+  FIELDS.forEach(([name, type, len, dec], i) => {
+    const o = 32 + 32 * i;
+    sjisBytes(name).slice(0, 10).forEach((b, j) => { buf[o + j] = b; });
+    buf[o + 11] = type.charCodeAt(0); buf[o + 16] = len; buf[o + 17] = dec || 0;
+  });
+  buf[headLen - 1] = 0x0d;
+  let p = headLen;
+  for (const row of rows) {
+    buf[p++] = 32;
+    FIELDS.forEach(([, type, len, dec], i) => {
+      const v = row[i];
+      let bytes;
+      if (type === 'N') {
+        const s = v === null || v === undefined || !isFinite(v) ? '' : Number(v).toFixed(dec);
+        bytes = sjisBytes(s.padStart(len).slice(-len));
+      } else bytes = sjisFit(v, len);
+      buf.set(bytes, p); p += len;
+    });
+  }
+  buf[p] = 0x1a;
+  return buf;
+}
+// shape: 1 = 点、3 = 線。items は [[x, y], …] の配列（点は 1 つだけ）
+function makeShp(shape, items) {
+  const sizes = items.map(pts => shape === 1 ? 20 : 48 + 16 * pts.length);
+  const shpLen = 100 + sizes.reduce((a, s) => a + 8 + s, 0), shxLen = 100 + 8 * items.length;
+  const shp = new Uint8Array(shpLen), shx = new Uint8Array(shxLen);
+  const ds = new DataView(shp.buffer), dx = new DataView(shx.buffer);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pts of items) for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (!items.length) x0 = y0 = x1 = y1 = 0;
+  for (const [dv, len] of [[ds, shpLen], [dx, shxLen]]) {
+    dv.setInt32(0, 9994); dv.setInt32(24, len / 2); dv.setInt32(28, 1000, true); dv.setInt32(32, shape, true);
+    dv.setFloat64(36, x0, true); dv.setFloat64(44, y0, true); dv.setFloat64(52, x1, true); dv.setFloat64(60, y1, true);
+  }
+  let p = 100;
+  items.forEach((pts, i) => {
+    dx.setInt32(100 + 8 * i, p / 2); dx.setInt32(104 + 8 * i, sizes[i] / 2);
+    ds.setInt32(p, i + 1); ds.setInt32(p + 4, sizes[i] / 2); p += 8;
+    ds.setInt32(p, shape, true);
+    if (shape === 1) { ds.setFloat64(p + 4, pts[0][0], true); ds.setFloat64(p + 12, pts[0][1], true); }
+    else {
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      ds.setFloat64(p + 4, Math.min(...xs), true); ds.setFloat64(p + 12, Math.min(...ys), true);
+      ds.setFloat64(p + 20, Math.max(...xs), true); ds.setFloat64(p + 28, Math.max(...ys), true);
+      ds.setInt32(p + 36, 1, true); ds.setInt32(p + 40, pts.length, true); ds.setInt32(p + 44, 0, true);
+      pts.forEach(([x, y], j) => { ds.setFloat64(p + 48 + 16 * j, x, true); ds.setFloat64(p + 56 + 16 * j, y, true); });
+    }
+    p += sizes[i];
+  });
+  return [shp, shx];
+}
+// 圧縮しない ZIP（ファイル名は英数字だけ）
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function makeZip(files) {
+  const d = new Date();
+  const time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1;
+  const date = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+  const parts = [], central = [];
+  let off = 0;
+  for (const [name, data] of files) {
+    const nb = new TextEncoder().encode(name), crc = crc32(data);
+    const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(10, time, true); lv.setUint16(12, date, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, nb.length, true);
+    lh.set(nb, 30);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(12, time, true); cv.setUint16(14, date, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nb.length, true);
+    cv.setUint32(42, off, true);
+    ch.set(nb, 46);
+    parts.push(lh, data); central.push(ch);
+    off += lh.length + data.length;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+const PRJ = 'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
+let dataDate = '';
+function featuresInView() {
+  const b = map.getBounds();
+  const x0 = toX(b.getWest()), x1 = toX(b.getEast()), y0 = toY(b.getNorth()), y1 = toY(b.getSouth());
+  const out = [];
+  for (const code of codesIn(x0, y0, x1, y1)) {
+    const list = tiles.get(code);
+    if (Array.isArray(list)) for (const f of list) if (f.mx >= x0 && f.mx <= x1 && f.my >= y0 && f.my <= y1) out.push(f);
+  }
+  return out;
+}
+function buildSisZip() {
+  const list = featuresInView();
+  const lines = list.filter(f => f.lat.length > 1);
+  const pointShp = makeShp(1, list.map(f => [[f.mlon, f.mlat]]));
+  const lineShp = makeShp(3, lines.map(f => f.lat.map((v, i) => [f.lon[i], v])));
+  const enc = s => new TextEncoder().encode(s);
+  const counts = KINDS.map((k, i) => list.filter(f => f.k === i).length);
+  const readme = '﻿' + [
+    '構造物さがし地図から保存したシェープファイルです。',
+    '',
+    `kouzoubutsu_point … 全部（${list.length} か所）を点で。線のものは、線の長さの真ん中の点`,
+    `kouzoubutsu_line  … 線で登録されているもの（${lines.length} 本）を線で`,
+    '',
+    LEGEND.map(i => `${KINDS[i].name} ${counts[i]} か所`).join('・'),
+    '',
+    'SIS で開くには',
+    '1. この ZIP を展開する（.shp・.shx・.dbf・.prj・.cpg を同じフォルダに置いたまま）',
+    '2. SIS の［ホーム］→［オーバーレイの追加］で kouzoubutsu_point.shp（と kouzoubutsu_line.shp）を選ぶ',
+    '3. 色などを付けたら［名前を付けて保存］で .swd にする',
+    '',
+    '座標は緯度・経度（WGS84）です。SIS の座標系（平面直角座標など）に合わせて重なります。',
+    '属性の文字は Shift_JIS です。「OSM」は OpenStreetMap の番号（https://www.openstreetmap.org/ の後ろに付けると開けます）。',
+    '',
+    'OpenStreetMap に登録されているものだけです。登録されていない構造物は入っていません。台帳や現地で確かめてください。',
+    `出典：© OpenStreetMap contributors（ODbL 1.0  https://www.openstreetmap.org/copyright ）${dataDate ? '　' + dataDate + ' 時点' : ''}`,
+    'このデータを使った図などには「© OpenStreetMap contributors」と書いてください。',
+  ].join('\r\n') + '\r\n';
+  const files = [];
+  for (const [base, [shp, shx], rows] of [['kouzoubutsu_point', pointShp, list.map(rowOf)], ['kouzoubutsu_line', lineShp, lines.map(rowOf)]]) {
+    files.push([base + '.shp', shp], [base + '.shx', shx], [base + '.dbf', makeDbf(rows)],
+               [base + '.prj', enc(PRJ)], [base + '.cpg', enc('932')]);
+  }
+  files.push(['README.txt', enc(readme)]);
+  const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  return { blob: makeZip(files), name: `構造物_SIS用_${ymd}.zip`, list, counts };
+}
+$('saveBtn').addEventListener('click', () => {
+  const msg = $('saveMsg');
+  msg.className = 'msg';
+  if (!index || map.getZoom() < MIN_ZOOM) { msg.className = 'msg ng'; msg.textContent = '先に地図を拡大して、しるしを出してください。'; return; }
+  const r = buildSisZip();
+  if (!r.list.length) { msg.className = 'msg ng'; msg.textContent = 'この地図の範囲には、しるしがありません。'; return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(r.blob); a.download = r.name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  msg.textContent = `${r.list.length.toLocaleString()} か所を「${r.name}」に保存しました。展開して、SIS の「オーバーレイの追加」で .shp を読み込みます。`;
 });
 
 // ---- 場所をさがす（国土地理院の地名検索）----
