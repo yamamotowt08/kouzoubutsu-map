@@ -64,6 +64,9 @@
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: .86rem; }
   .links a, .src a { color: var(--accent-2); }
   .src { font-size: .76rem; color: var(--sub); margin: 14px 0 0; }
+  .dl { font-size: .86rem; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .dl[hidden] { display: none; }
+  .dl a { color: var(--accent-2); font-weight: bold; }
   #zoomMsg { position: absolute; z-index: 1000; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #222;
              border-radius: 8px; padding: 5px 14px; font-size: .9rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; white-space: nowrap; }
   #loading { position: absolute; z-index: 1000; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: #333;
@@ -111,6 +114,8 @@
       </select>
     </div>
   </section>
+
+  <p class="dl" id="dl" hidden>ダウンロード：<a href="download/KouzoubutsuMap.zip">アプリ（EXE）</a><a href="download/kouzoubutsu-map-html.zip">HTML 版</a></p>
 
   <p class="src">OpenStreetMap（みんなで作っている地図）に登録されているものだけを出しています。登録されていない構造物は出ません。まちがいもあるので、台帳や現地で確かめてください。<br>
   出典：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）<span id="dataDate"></span>。<span id="areaSrc"></span>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>、場所さがしは国土地理院の地名検索を使っています。</p>
@@ -467,6 +472,8 @@ $('searchForm').addEventListener('submit', async e => {
 });
 
 // ---- はじめ ----
+// 公開ページのときだけ、ダウンロードのリンクを出す（アプリや HTML 版の中では出さない）
+if (location.hostname.endsWith('github.io')) $('dl').hidden = false;
 updateCount();
 loadScript(`data/index.js?v=${DATA_VER}`).catch(() => {
   $('countNote').textContent = 'data フォルダが見つかりません。HTML と data フォルダを同じ場所に置いてください。';

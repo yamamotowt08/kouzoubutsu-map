@@ -50,3 +50,11 @@ with zipfile.ZipFile(DIST / ZIP_NAME, 'w') as z:
             z.writestr(info, f.read())
 for name in (APP_NAME, ZIP_NAME):
     print(f'dist/{name} を作りました（{(DIST / name).stat().st_size / 1024 / 1024:.1f} MB）')
+
+# 会社のパソコンでは GitHub のリリースからダウンロードできない（クリックできない）ので、
+# 公開ページ（github.io）の中にも置いて、画面のリンクから落とせるようにする
+DL = HERE / 'download'
+DL.mkdir(exist_ok=True)
+for name in (ZIP_NAME, 'kouzoubutsu-map-html.zip'):
+    shutil.copy2(DIST / name, DL / name)
+print('download/ に ZIP 2 つを置きました（公開ページの「ダウンロード」から落とせる）')
