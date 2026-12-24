@@ -67,7 +67,7 @@
   .dl { font-size: .86rem; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .dl[hidden] { display: none; }
   .dl a { color: var(--accent-2); font-weight: bold; }
-  #zoomMsg { position: absolute; z-index: 1000; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #222;
+  #zoomMsg { position: absolute; z-index: 1000; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #222; cursor: pointer; border: 0; font: inherit;
              border-radius: 8px; padding: 5px 14px; font-size: .9rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; white-space: nowrap; }
   #loading { position: absolute; z-index: 1000; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: #333;
              border-radius: 8px; padding: 4px 10px; font-size: .84rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; }
@@ -122,7 +122,7 @@
 </aside>
 <div id="mapWrap">
   <div id="map"></div>
-  <div id="zoomMsg">地図を拡大すると、しるしが出ます</div>
+  <button type="button" id="zoomMsg">地図を拡大すると、しるしが出ます（ここを押すと拡大）</button>
   <div id="loading">読み込み中…</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -145,7 +145,9 @@ const SUBS = [
   ['くぐるもの', '車の通る道'], ['くぐるもの', '歩道・自転車道'],
 ];
 const DATA_VER = 'dev';
-const MIN_ZOOM = 11;  // ここから、しるしを出す
+// ここから、しるしを出す。数が少ないとき（県だけの版など）は、県全体が見える広さから出す
+let MIN_ZOOM = 11;
+const FEW = 30000;   // これより少なければ広く見ても出す
 const KEEP = 24;      // 覚えておく区画の数（古いものから忘れる）
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -195,6 +197,8 @@ window.kzIndex = meta => {
     $('areaSrc').innerHTML = '県のふちは<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>（国土交通省）を加工。';
     loadScript(`data/area.js?v=${DATA_VER}`).catch(() => {});
   }
+  const total = Object.values(meta.tiles).reduce((a, v) => a + v.c.reduce((x, y) => x + y, 0), 0);
+  if (total < FEW) { MIN_ZOOM = 7; layer.options.minZoom = MIN_ZOOM; }
   layer.redraw();
   updateCount();
 };
@@ -280,8 +284,8 @@ $('base').addEventListener('change', e => {
   base.bringToBack();
 });
 
-const lineW = z => z >= 16 ? 5 : z >= 14 ? 4 : 3;
-const dotR = z => z >= 15 ? 6 : 5;
+const lineW = z => z >= 16 ? 5 : z >= 14 ? 4 : z >= 11 ? 3 : 2;
+const dotR = z => z >= 15 ? 6 : z >= 11 ? 5 : 4;
 function drawFeature(ctx, f, ox, oy, W, z) {
   const c = KINDS[f.k].color;
   const px = f.x.map(v => v * W - ox), py = f.y.map(v => v * W - oy);
@@ -355,6 +359,7 @@ function updateCount() {
   $('countNote').textContent = ready ? '' : '読み込み中…';
 }
 map.on('moveend zoomend', updateCount);
+$('zoomMsg').addEventListener('click', () => map.setZoom(Math.max(MIN_ZOOM + 1, 12)));
 
 // ---- 位置を URL に残す（再読み込みしても同じ所、URL を送れば同じ所が開く）----
 function readHash() {
