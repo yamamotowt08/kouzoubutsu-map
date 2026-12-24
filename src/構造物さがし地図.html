@@ -563,6 +563,8 @@ const bases = {
   photo: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: GSI }),
 };
 let base = bases.pale.addTo(map);
+// 地図の枠の大きさが変わったとき（アプリの窓を広げたときなど）も、地図をかき直す
+if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
 $('base').addEventListener('change', e => {
   map.removeLayer(base);
   base = bases[e.target.value].addTo(map);
