@@ -3,7 +3,7 @@
 OpenStreetMap に登録されている **カルバート（水路や道が下をくぐる所）・樋門・樋管・水門・堰・床止め** を地図に出します。
 しるしをクリックすると、名前・種類・長さ・緯度経度が出ます。
 
-いまは **茨城県** の分が入っています。
+**日本全体** の分が入っています（2026年12月22日 時点）。
 
 ## 使い方
 
@@ -17,17 +17,19 @@ OpenStreetMap に登録されている **カルバート（水路や道が下を
 | 青い丸 | 樋門・樋管・水門 |
 | 赤い四角 | 堰・床止め |
 
-地図は市町村が入るくらいまで拡大すると、しるしが出ます。
+地図は市町村が入るくらいまで拡大すると、しるしが出ます（上の「ここを押すと拡大」でも拡大できます）。
+
+全国の数：カルバート（水路）214,581 か所・カルバート（道）50,947 か所・樋門・樋管・水門 1,122 か所・堰・床止め 13,018 か所
 
 ## アプリ（EXE）で使うとき
 
-リリースの `KouzoubutsuMap.zip` を展開して、`構造物さがし地図.exe` をダブルクリックします。
+公開ページ左下の「ダウンロード：アプリ（EXE）」（またはリリース）の `KouzoubutsuMap.zip` を展開して、`構造物さがし地図.exe` をダブルクリックします。
 データは EXE の中に入っています。背景の地図を出すのにインターネットが要ります。
 （Windows 10・11 の「Microsoft Edge WebView2 ランタイム」を使います。ふつうは最初から入っています）
 
 ## HTML で使うとき
 
-リリースの `kouzoubutsu-map-html.zip` を展開して、中の `index.html` をダブルクリックで開きます。
+公開ページ左下の「ダウンロード：HTML 版」（またはリリース）の `kouzoubutsu-map-html.zip` を展開して、中の `index.html` をダブルクリックで開きます。
 `index.html` と `data` フォルダは同じ場所に置いたままにしてください。
 背景の地図を出すのにインターネットが要ります。
 
@@ -40,15 +42,15 @@ OpenStreetMap に登録されている **カルバート（水路や道が下を
 ## 出典
 
 - 構造物：© OpenStreetMap contributors（ODbL 1.0）https://www.openstreetmap.org/copyright
-- 県のふち：国土数値情報（行政区域データ）（国土交通省）を加工して作成
+- 県のふち（県だけの版のとき）：国土数値情報（行政区域データ）（国土交通省）を加工して作成
 - 背景：国土地理院 地理院タイル、場所さがし：国土地理院 地名検索
 
 ## 作り直し（作る人向け）
 
 ```
 python3 -m venv .venv && .venv/bin/pip install osmium shapely
-.venv/bin/python make_data.py --region kanto --pref 08   # 茨城県（関東のデータ 約 530MB をダウンロード）
-.venv/bin/python make_data.py                            # 日本全体（約 2.6GB）
+.venv/bin/python make_data.py                            # 日本全体（約 2.6GB をダウンロード）
+.venv/bin/python make_data.py --region kanto --pref 08   # 県だけの版（例：茨城県。関東のデータ 約 530MB）
 python3 build.py                                         # index.html と dist/kouzoubutsu-map-html.zip
 PATH=$HOME/.dotnet:$PATH python3 build_app.py            # 上に加えて EXE（dist/KouzoubutsuMap.zip）
 ```

@@ -50,9 +50,9 @@
   .hits a:hover { text-decoration: underline; }
   .msg { color: var(--sub); font-size: .84rem; margin: 6px 0 0; min-height: 1.2em; }
   .msg.ng { color: var(--ng); }
-  .legend { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+  .legend { margin: 0; padding: 0; list-style: none; font-size: .86rem; }
   .legend li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
-  .legend .cnt { margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .legend .cnt { margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .mark { width: 16px; height: 16px; flex: none; display: inline-block; }
   .count-note { font-size: .82rem; color: var(--sub); margin: 6px 0 0; }
   .ctl { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 6px 8px; align-items: center; margin-top: 10px; font-size: .88rem; }
@@ -144,11 +144,11 @@ const RANK = [0, 2, 3, 1];   // 重ねる順（大きいほど上。小さな点
 const SUBS = [
   ['水路の種類', '川'], ['水路の種類', '小川'], ['水路の種類', 'みぞ・小さな水路'], ['水路の種類', '排水路'],
   ['水路の種類', '用水路'], ['水路の種類', 'そのほか'],
-  ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '閘門（船を通す）'],
+  ['種類', '樋門・樋管・水門'], ['種類', '水門（洪水をふせぐ）'], ['種類', '水門・閘門'],
   ['種類', '堰・床止め'], ['種類', '堰（頭首工）'],
   ['くぐるもの', '車の通る道'], ['くぐるもの', '歩道・自転車道'],
 ];
-const DATA_VER = '0c7e678f';
+const DATA_VER = '0e8bea3c';
 // ここから、しるしを出す。数が少ないとき（県だけの版など）は、県全体が見える広さから出す
 let MIN_ZOOM = 11;
 const FEW = 30000;   // これより少なければ広く見ても出す
@@ -203,7 +203,8 @@ window.kzIndex = meta => {
   }
   const total = Object.values(meta.tiles).reduce((a, v) => a + v.c.reduce((x, y) => x + y, 0), 0);
   if (total < FEW) { MIN_ZOOM = 7; layer.options.minZoom = MIN_ZOOM; }
-  layer.redraw();
+  // redraw() は minZoom を見ずに描いてしまうので、しるしを出す広さのときだけ
+  if (map.getZoom() >= MIN_ZOOM) layer.redraw();
   updateCount();
 };
 window.kzArea = a => {
